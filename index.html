@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGIS Rekomendasi Faskes Rujukan — Kab. Lampung Timur</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header Top Bar -->
+    <header class="top-header">
+      <div class="header-left">
+        <span class="header-badge" aria-hidden="true">SIG Kesehatan</span>
+        <p class="header-subtitle">Sistem Rujukan Berjenjang &amp; Lintas Batas (Lamtim &rarr; RS Tipe B/A)</p>
+      </div>
+      <div class="header-right">
+        <h1 class="header-title">WebGIS Rekomendasi Faskes Rujukan &mdash; Kab. Lampung Timur</h1>
+      </div>
+    </header>
+
+    <!-- Main Split-Screen Workspace -->
+    <main class="main-workspace">
+      <!-- Left Sidebar (~35%) -->
+      <aside class="sidebar" aria-label="Panel Kontrol dan Informasi Rujukan">
+        <!-- Card 1: Input Kondisi & Asal -->
+        <section class="card" id="card-input">
+          <div class="card-header">
+            <h2 class="card-title">1. Input Kondisi &amp; Asal</h2>
+          </div>
+          <form id="referral-form" class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="select-kecamatan" class="form-label">Kecamatan Asal</label>
+                <select id="select-kecamatan" class="form-select" required>
+                  <option value="">Memuat 24 kecamatan...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="select-penyakit" class="form-label">Kategori Kondisi Penyakit</label>
+                <select id="select-penyakit" class="form-select" required>
+                  <option value="">Memuat kategori penyakit...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-search" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Cari Faskes Rujukan
+              </button>
+              <button type="button" id="btn-reset" class="btn btn-secondary" title="Reset pilihan dan tampilan peta">
+                Reset
+              </button>
+            </div>
+            <p id="form-hint" class="form-hint" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- Card 2: Rekomendasi Utama -->
+        <section class="card" id="card-recommendation">
+          <div class="card-header">
+            <h2 class="card-title">2. Rekomendasi Utama (Setelah Dipilih)</h2>
+            <span id="rec-tier-pill" class="tier-pill hidden"></span>
+          </div>
+          <div class="card-body">
+            <!-- Initial Empty State -->
+            <div id="rec-empty-state" class="info-empty-box">
+              <p>Hasil rekomendasi akan muncul di sini.</p>
+              <span>Pilih <strong>Kecamatan Asal</strong> dan <strong>Kategori Kondisi Penyakit</strong>, lalu klik <em>Cari Faskes Rujukan</em>.</span>
+            </div>
+
+            <!-- Active Recommendation State -->
+            <div id="rec-active-state" class="rec-active hidden">
+              <div class="rec-top-row">
+                <div>
+                  <h3 id="rec-facility-name" class="rec-facility-name">-</h3>
+                  <p id="rec-facility-address" class="rec-facility-address">-</p>
+                </div>
+                <span id="rec-class-badge" class="badge-class">-</span>
+              </div>
+
+              <div class="rec-metrics">
+                <div class="metric-item">
+                  <span class="metric-label">Estimasi Jarak</span>
+                  <strong id="rec-distance" class="metric-value">-</strong>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">Perkiraan Waktu Tempuh</span>
+                  <strong id="rec-duration" class="metric-value">-</strong>
+                </div>
+                <div class="metric-item metric-wide">
+                  <span class="metric-label">Jenis Rujukan &amp; Jalur</span>
+                  <strong id="rec-referral-type" class="metric-value-sm">-</strong>
+                </div>
+              </div>
+
+              <div id="rec-service-summary" class="rec-summary-box"></div>
+
+              <div class="rec-reasons">
+                <h4 class="reasons-title">Alasan Rekomendasi</h4>
+                <ul id="rec-reasons-list" class="reasons-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Faskes Alternatif & Ringkasan Asal -->
+        <section class="card" id="card-alternatives">
+          <div class="card-header">
+            <h2 class="card-title">3. Faskes Alternatif &amp; Ringkasan Asal</h2>
+          </div>
+          <div class="card-body">
+            <div id="alt-empty-state" class="info-empty-box compact">
+              <p>Opsi faskes alternatif terdekat dan ringkasan FKTP kecamatan asal akan ditampilkan setelah pencarian.</p>
+            </div>
+
+            <div id="alt-active-state" class="hidden">
+              <div class="sub-section">
+                <h3 class="sub-title">Faskes Alternatif Terdekat</h3>
+                <div id="alt-list" class="alt-list"></div>
+              </div>
+
+              <div class="sub-section">
+                <h3 class="sub-title">Ringkasan Puskesmas / FKTP Asal</h3>
+                <div id="origin-summary" class="origin-summary"></div>
+              </div>
+            </div>
+
+            <!-- Non-spatial / Coordinate completeness transparency -->
+            <div id="non-spatial-notice" class="non-spatial-notice hidden"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Map Canvas (~65%) -->
+      <section class="map-pane" aria-label="Peta Interaktif Rujukan Kesehatan">
+        <div id="map" class="leaflet-map"></div>
+
+        <!-- Floating Legend (Bottom Left) -->
+        <div class="map-legend" id="map-legend" aria-label="Legenda Peta">
+          <div class="legend-title">Legenda Faskes &amp; Rute</div>
+          <div class="legend-items">
+            <div class="legend-item">
+              <span class="legend-icon legend-pkm">+</span>
+              <span>Puskesmas / FKTP</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon legend-rsc">H</span>
+              <span>RS Kelas C (Lamtim)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon legend-rsab">&#9733;</span>
+              <span>RS Rujukan Lanjutan (Kelas B/A)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line legend-route-active"></span>
+              <span>Rute Rujukan Aktif</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line legend-route-bg"></span>
+              <span>Jaringan Rute Rujukan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclaimer Footer -->
+        <footer class="map-disclaimer">
+          *Penyajian di peta bersifat panduan aksesibilitas dan kesesuaian kelas, bukan pengganti keputusan klinis atau ketersediaan bed real-time.*
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- App Modules -->
+  <script src="js/dataLoader.js"></script>
+  <script src="js/referralEngine.js"></script>
+  <script src="js/mapManager.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

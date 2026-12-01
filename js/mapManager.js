@@ -1,0 +1,367 @@
+/**
+ * mapManager.js
+ * Mengelola peta interaktif Leaflet: basemap, poligon batas wilayah & 24 kecamatan,
+ * marker faskes (hanya titik dengan koordinat valid), jaringan rute, dan sorotan rute aktif.
+ */
+window.WebGISMapManager = (function () {
+  "use strict";
+
+  const PASTEL_PALETTE = [
+    "#dbeafe",
+    "#dcfce7",
+    "#fef3c7",
+    "#fce7f3",
+    "#e0e7ff",
+    "#ccfbf1",
+    "#fde68a",
+    "#f3e8ff",
+    "#d1fae5",
+    "#ffedd5",
+  ];
+
+  let map = null;
+  let kecLayer = null;
+  let kecLabelsLayer = null;
+  let wilayahLayer = null;
+  let routesBgLayer = null;
+  let activeRouteLayer = null;
+  let markersLayer = null;
+  let markerById = new Map();
+  let defaultBounds = null;
+
+  function hashString(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) {
+      h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+
+  function createFacilityIcon(facility, isHighlighted) {
+    const cls = (facility.kelas_faskes || "").toUpperCase();
+    const extra = isHighlighted ? " marker-highlighted" : "";
+
+    if (facility.jenis_faskes === "Puskesmas") {
+      return L.divIcon({
+        className: "",
+        html: `<div class="marker-pin marker-pkm${extra}" title="${facility.nama_faskes}">+</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        popupAnchor: [0, -12],
+      });
+    }
+    if (cls === "C") {
+      return L.divIcon({
+        className: "",
+        html: `<div class="marker-pin marker-rsc${extra}" title="${facility.nama_faskes}">H</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -14],
+      });
+    }
+    if (cls === "B") {
+      return L.divIcon({
+        className: "",
+        html: `<div class="marker-pin marker-rsb${extra}" title="${facility.nama_faskes}">&#9733;</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -15],
+      });
+    }
+    return L.divIcon({
+      className: "",
+      html: `<div class="marker-pin marker-rsa${extra}" title="${facility.nama_faskes}">&#9733;</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -16],
+    });
+  }
+
+  function buildFacilityPopup(f) {
+    const kelasLabel =
+      f.kelas_faskes === "FKTP" ? "FKTP (Puskesmas)" : `RS Kelas ${f.kelas_faskes}`;
+    const coordNote =
+      f.status_koordinat === "TERVERIFIKASI_RIIL"
+        ? "Terverifikasi Riil"
+        : f.status_koordinat;
+    const bedInfo =
+      f.tempat_tidur_total > 0
+        ? `<div><strong>Kapasitas Terdata:</strong> ${f.tempat_tidur_total} TT (${f.tempat_tidur_reguler} reguler) <em>(bukan real-time)</em></div>`
+        : "";
+
+    return `
+      <div>
+        <div class="popup-title">${f.nama_faskes}</div>
+        <div class="popup-meta">${kelasLabel} &bull; ${f.kab_kota}</div>
+        <div style="font-size:11.5px; color:#334155; margin-bottom:5px;">
+          <div><strong>Kecamatan:</strong> ${f.kecamatan || "-"}</div>
+          <div><strong>Layanan:</strong> ${f.layanan_unggulan || f.tingkat_pelayanan}</div>
+          ${bedInfo}
+          <div><strong>Alamat:</strong> ${f.alamat || "-"}</div>
+        </div>
+        <span class="popup-tag">Koordinat: ${coordNote}</span>
+      </div>
+    `;
+  }
+
+  function initMap(data) {
+    map = L.map("map", {
+      center: [-5.22, 105.55],
+      zoom: 10,
+      zoomControl: false,
+    });
+
+    L.control.zoom({ position: "topright" }).addTo(map);
+
+    const osmStandard = L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }
+    );
+
+    osmStandard.addTo(map);
+
+    // 1. Batas Administrasi Wilayah Sekitar (Kota Metro & Kota Bandar Lampung)
+    wilayahLayer = L.geoJSON(data.wilayahGeoJSON, {
+      style: (feat) => {
+        const kab = (feat.properties && feat.properties.nama_wilayah) || "";
+        const isMain = kab.includes("Lampung Timur");
+        return {
+          color: isMain ? "#475569" : "#94a3b8",
+          weight: isMain ? 1.8 : 1.3,
+          dashArray: isMain ? null : "4 4",
+          fillColor: isMain ? "transparent" : "#e2e8f0",
+          fillOpacity: isMain ? 0 : 0.28,
+        };
+      },
+      onEachFeature: (feat, layer) => {
+        const p = feat.properties || {};
+        layer.bindTooltip(p.nama_wilayah || "", {
+          direction: "center",
+          className: "kec-label",
+          sticky: true,
+        });
+      },
+    }).addTo(map);
+
+    // 2. Poligon 24 Kecamatan Lampung Timur + Wilayah Lintas Batas
+    kecLabelsLayer = L.layerGroup();
+
+    kecLayer = L.geoJSON(data.kecamatanGeoJSON, {
+      style: (feat) => {
+        const p = feat.properties || {};
+        const isLamtim = p.kab_kota === "Kabupaten Lampung Timur";
+        const colorIdx = hashString(p.nama_kec || "") % PASTEL_PALETTE.length;
+        return {
+          color: isLamtim ? "#64748b" : "#94a3b8",
+          weight: isLamtim ? 1.1 : 1,
+          fillColor: isLamtim ? PASTEL_PALETTE[colorIdx] : "#f1f5f9",
+          fillOpacity: isLamtim ? 0.52 : 0.32,
+        };
+      },
+      onEachFeature: (feat, layer) => {
+        const p = feat.properties || {};
+        const name = p.nama_kec || "";
+
+        // Tooltip hover agar selalu bersih saat kursor diarahkan
+        layer.bindTooltip(name, {
+          direction: "center",
+          className: "kec-label",
+          sticky: true,
+        });
+
+        // Label permanen hanya ditampilkan pada zoom >= 11 agar tidak bertumpuk
+        const lat = Number.isFinite(p.centroid_lat)
+          ? p.centroid_lat
+          : layer.getBounds().getCenter().lat;
+        const lon = Number.isFinite(p.centroid_lon)
+          ? p.centroid_lon
+          : layer.getBounds().getCenter().lng;
+
+        L.marker([lat, lon], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "kec-label-marker",
+            html: `<span>${name}</span>`,
+            iconSize: [110, 18],
+            iconAnchor: [55, 9],
+          }),
+        }).addTo(kecLabelsLayer);
+
+        layer.bindPopup(`
+          <div>
+            <div class="popup-title">${name}</div>
+            <div class="popup-meta">${p.kab_kota || ""} &bull; Zona ${p.zona_wilayah || "-"}</div>
+            <div style="font-size:11.5px; color:#334155;">
+              <div><strong>Luas:</strong> ${p.luas_km2 || "-"} km&sup2;</div>
+              <div><strong>Penduduk (2024):</strong> ${
+                p.penduduk_2024 ? Number(p.penduduk_2024).toLocaleString("id-ID") : "-"
+              } jiwa</div>
+            </div>
+          </div>
+        `);
+      },
+    }).addTo(map);
+
+    function syncKecLabelsVisibility() {
+      if (map.getZoom() >= 11) {
+        if (!map.hasLayer(kecLabelsLayer)) map.addLayer(kecLabelsLayer);
+      } else {
+        if (map.hasLayer(kecLabelsLayer)) map.removeLayer(kecLabelsLayer);
+      }
+    }
+    map.on("zoomend", syncKecLabelsVisibility);
+
+    // 3. Jaringan Rute Rujukan (latar belakang tipis)
+    routesBgLayer = L.geoJSON(data.routesGeoJSON, {
+      style: () => ({
+        color: "#94a3b8",
+        weight: 1.6,
+        opacity: 0.45,
+        dashArray: "4 4",
+      }),
+      onEachFeature: (feat, layer) => {
+        const p = feat.properties || {};
+        layer.bindPopup(`
+          <div>
+            <div class="popup-title">${p.nama_rute || "Rute Rujukan"}</div>
+            <div class="popup-meta">${p.kategori_rujukan || ""}</div>
+            <div style="font-size:11.5px; color:#334155;">
+              <div><strong>Jarak:</strong> ${p.jarak_jalan_km} km</div>
+              <div><strong>Estimasi Waktu:</strong> ${p.estimasi_menit} menit</div>
+              <div><strong>Status:</strong> ${p.status_rute}</div>
+            </div>
+          </div>
+        `);
+      },
+    }).addTo(map);
+
+    // 4. Layer Rute Aktif (kosong di awal)
+    activeRouteLayer = L.layerGroup().addTo(map);
+
+    // 5. Layer Titik Faskes (hanya yang memiliki koordinat valid)
+    markersLayer = L.layerGroup().addTo(map);
+    renderFacilityMarkers(data.facilities, new Set());
+
+    // fitBounds otomatis ke layer batas wilayah (Lampung Timur, Metro, & Bandar Lampung)
+    if (wilayahLayer.getBounds().isValid()) {
+      defaultBounds = wilayahLayer.getBounds().pad(0.03);
+      map.fitBounds(defaultBounds);
+    } else if (kecLayer.getBounds().isValid()) {
+      defaultBounds = kecLayer.getBounds().pad(0.03);
+      map.fitBounds(defaultBounds);
+    }
+    syncKecLabelsVisibility();
+  }
+
+  function renderFacilityMarkers(facilities, highlightedIds) {
+    markersLayer.clearLayers();
+    markerById.clear();
+
+    for (const f of facilities) {
+      if (!f.hasValidCoords) continue;
+      const isHighlighted = highlightedIds.has(f.id_faskes);
+      const marker = L.marker([f.lat, f.lon], {
+        icon: createFacilityIcon(f, isHighlighted),
+        zIndexOffset: isHighlighted ? 600 : f.jenis_faskes === "Puskesmas" ? 100 : 300,
+      });
+
+      marker.bindPopup(buildFacilityPopup(f), { maxWidth: 290 });
+      marker.addTo(markersLayer);
+      markerById.set(f.id_faskes, marker);
+    }
+  }
+
+  function highlightRecommendation(result, allFacilities) {
+    activeRouteLayer.clearLayers();
+    if (!result || !result.primary) return;
+
+    const primary = result.primary;
+    const highlightSet = new Set([
+      primary.originFacility.id_faskes,
+      primary.facility.id_faskes,
+      ...primary.hops,
+    ]);
+
+    renderFacilityMarkers(allFacilities, highlightSet);
+
+    const bounds = L.latLngBounds([]);
+
+    if (primary.originFacility.hasValidCoords) {
+      bounds.extend([primary.originFacility.lat, primary.originFacility.lon]);
+    }
+    if (primary.facility.hasValidCoords) {
+      bounds.extend([primary.facility.lat, primary.facility.lon]);
+    }
+
+    // Gambar setiap segmen rute aktif
+    if (primary.segments && primary.segments.length > 0) {
+      primary.segments.forEach((seg, idx) => {
+        if (!seg.coordinates || seg.coordinates.length === 0) return;
+        const latLngs = seg.coordinates.map(([lon, lat]) => [lat, lon]);
+
+        // Garis luar putih untuk kontras
+        L.polyline(latLngs, {
+          color: "#ffffff",
+          weight: 8,
+          opacity: 0.9,
+        }).addTo(activeRouteLayer);
+
+        // Garis utama oranye-merah tebal
+        const routeLine = L.polyline(latLngs, {
+          color: idx === 0 ? "#ea580c" : "#dc2626",
+          weight: 5,
+          opacity: 0.95,
+        }).addTo(activeRouteLayer);
+
+        routeLine.bindPopup(`
+          <div>
+            <div class="popup-title">Segmen ${idx + 1}: ${seg.nama_rute}</div>
+            <div style="font-size:11.5px; color:#334155;">
+              <div><strong>Jarak Segmen:</strong> ${seg.jarak_km} km</div>
+              <div><strong>Estimasi Waktu:</strong> ${seg.menit} menit</div>
+              <div><strong>Sumber:</strong> ${seg.status_rute}</div>
+            </div>
+          </div>
+        `);
+
+        bounds.extend(routeLine.getBounds());
+      });
+    }
+
+    if (bounds.isValid()) {
+      map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: true });
+    }
+
+    const targetMarker = markerById.get(primary.facility.id_faskes);
+    if (targetMarker) {
+      targetMarker.openPopup();
+    }
+  }
+
+  function focusFacility(facilityId) {
+    const marker = markerById.get(facilityId);
+    if (marker && map) {
+      map.setView(marker.getLatLng(), 13, { animate: true });
+      marker.openPopup();
+    }
+  }
+
+  function resetView(allFacilities) {
+    activeRouteLayer.clearLayers();
+    renderFacilityMarkers(allFacilities, new Set());
+    map.closePopup();
+    if (defaultBounds && defaultBounds.isValid()) {
+      map.fitBounds(defaultBounds, { animate: true });
+    }
+  }
+
+  return {
+    initMap,
+    highlightRecommendation,
+    focusFacility,
+    resetView,
+  };
+})();

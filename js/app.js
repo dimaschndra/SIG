@@ -1,0 +1,240 @@
+/**
+ * app.js
+ * Pengendali utama antarmuka WebGIS Rekomendasi Faskes Rujukan Kab. Lampung Timur.
+ */
+(function () {
+  "use strict";
+
+  let appData = null;
+
+  const els = {
+    form: document.getElementById("referral-form"),
+    selectKecamatan: document.getElementById("select-kecamatan"),
+    selectPenyakit: document.getElementById("select-penyakit"),
+    btnReset: document.getElementById("btn-reset"),
+    formHint: document.getElementById("form-hint"),
+
+    recEmpty: document.getElementById("rec-empty-state"),
+    recActive: document.getElementById("rec-active-state"),
+    recTierPill: document.getElementById("rec-tier-pill"),
+    recFacilityName: document.getElementById("rec-facility-name"),
+    recFacilityAddress: document.getElementById("rec-facility-address"),
+    recClassBadge: document.getElementById("rec-class-badge"),
+    recDistance: document.getElementById("rec-distance"),
+    recDuration: document.getElementById("rec-duration"),
+    recReferralType: document.getElementById("rec-referral-type"),
+    recServiceSummary: document.getElementById("rec-service-summary"),
+    recReasonsList: document.getElementById("rec-reasons-list"),
+
+    altEmpty: document.getElementById("alt-empty-state"),
+    altActive: document.getElementById("alt-active-state"),
+    altList: document.getElementById("alt-list"),
+    originSummary: document.getElementById("origin-summary"),
+    nonSpatialNotice: document.getElementById("non-spatial-notice"),
+  };
+
+  function getClassBadgeInfo(kelasFaskes) {
+    const k = (kelasFaskes || "").toUpperCase();
+    if (k === "A") return { label: "Kelas A", cls: "kelas-a" };
+    if (k === "B") return { label: "Kelas B", cls: "kelas-b" };
+    if (k === "C") return { label: "Kelas C", cls: "kelas-c" };
+    return { label: "FKTP", cls: "kelas-fktp" };
+  }
+
+  function populateDropdowns(data) {
+    // 24 Kecamatan di Kabupaten Lampung Timur dari batas_kecamatan_lampung_timur.geojson
+    const kecList = Array.from(
+      new Set(
+        (data.kecamatanGeoJSON.features || [])
+          .map((f) => f.properties || {})
+          .filter((p) => p.kab_kota === "Kabupaten Lampung Timur" && p.nama_kec)
+          .map((p) => p.nama_kec)
+      )
+    ).sort((a, b) => a.localeCompare(b, "id"));
+
+    els.selectKecamatan.innerHTML = '<option value="">Pilih Kecamatan Asal</option>';
+    for (const kec of kecList) {
+      const opt = document.createElement("option");
+      opt.value = kec;
+      opt.textContent = kec;
+      els.selectKecamatan.appendChild(opt);
+    }
+
+    // Kategori Kondisi Penyakit dari matriks_rekomendasi_penyakit.csv
+    els.selectPenyakit.innerHTML = '<option value="">Pilih Kategori/Level Penyakit</option>';
+    for (const row of data.diseaseMatrix) {
+      const opt = document.createElement("option");
+      opt.value = row.kategori_kasus;
+      opt.textContent = `${row.kategori_kasus} (${row.tingkat_kegawatan})`;
+      els.selectPenyakit.appendChild(opt);
+    }
+  }
+
+  function renderNonSpatialNotice(facilities) {
+    const missing = facilities.filter((f) => !f.hasValidCoords);
+    if (missing.length === 0) {
+      els.nonSpatialNotice.classList.add("hidden");
+      return;
+    }
+
+    const names = missing.map((f) => f.nama_faskes).join(", ");
+    els.nonSpatialNotice.innerHTML = `
+      <strong>Informasi Kelengkapan Spasial:</strong> ${missing.length} faskes (${names})
+      memiliki status <em>koordinat belum dilengkapi</em> sehingga tidak diplot sebagai titik di peta, namun tetap terbaca pada data non-spasial.
+    `;
+    els.nonSpatialNotice.classList.remove("hidden");
+  }
+
+  function renderRecommendation(result) {
+    const { primary, alternatives, originPuskesmasList, referralType, reasons, diseaseRow } =
+      result;
+    const fac = primary.facility;
+    const badge = getClassBadgeInfo(fac.kelas_faskes);
+
+    // Card 2: Rekomendasi Utama
+    els.recEmpty.classList.add("hidden");
+    els.recActive.classList.remove("hidden");
+
+    els.recTierPill.textContent =
+      primary.hops.length > 2 ? `Berjenjang (${primary.hops.length - 1} Tahap)` : "Langsung / 1 Tahap";
+    els.recTierPill.classList.remove("hidden");
+
+    els.recFacilityName.textContent = fac.nama_faskes;
+    els.recFacilityAddress.textContent = `${fac.alamat || "-"} (${fac.kab_kota || "-"})`;
+
+    els.recClassBadge.textContent = badge.label;
+    els.recClassBadge.className = `badge-class ${badge.cls}`;
+
+    if (primary.isLocal) {
+      els.recDistance.textContent = "0 km (Setempat)";
+      els.recDuration.textContent = "Layanan Lokal";
+    } else {
+      els.recDistance.textContent = `${primary.totalKm} km`;
+      els.recDuration.textContent = `~${Math.round(primary.totalMenit)} menit`;
+    }
+
+    const jalurLabel =
+      primary.hopNames && primary.hopNames.length > 1
+        ? `${referralType} • ${primary.hopNames.join(" → ")}`
+        : referralType;
+    els.recReferralType.textContent = jalurLabel;
+
+    els.recServiceSummary.innerHTML = `
+      <strong>Kesimpulan Layanan:</strong> ${diseaseRow.tipe_layanan}.
+      ${diseaseRow.catatan_klinis ? `<br/><span>${diseaseRow.catatan_klinis}</span>` : ""}
+    `;
+
+    els.recReasonsList.innerHTML = "";
+    for (const reason of reasons) {
+      const li = document.createElement("li");
+      li.textContent = reason;
+      els.recReasonsList.appendChild(li);
+    }
+
+    // Card 3: Faskes Alternatif & Ringkasan Asal
+    els.altEmpty.classList.add("hidden");
+    els.altActive.classList.remove("hidden");
+
+    els.altList.innerHTML = "";
+    if (alternatives.length === 0) {
+      els.altList.innerHTML =
+        '<div class="alt-meta">Tidak ada faskes alternatif lain untuk kategori ini di jalur langsung.</div>';
+    } else {
+      for (const alt of alternatives) {
+        const altBadge = getClassBadgeInfo(alt.facility.kelas_faskes);
+        const card = document.createElement("div");
+        card.className = "alt-card";
+        card.title = "Klik untuk melihat lokasi di peta";
+        card.innerHTML = `
+          <div>
+            <div class="alt-name">${alt.facility.nama_faskes}</div>
+            <div class="alt-meta">
+              ${alt.isLocal ? "Faskes setempat" : `${alt.totalKm} km &bull; ~${Math.round(alt.totalMenit)} menit`}
+              &bull; ${alt.facility.kab_kota}
+            </div>
+          </div>
+          <span class="badge-class ${altBadge.cls}">${altBadge.label}</span>
+        `;
+        card.addEventListener("click", () => {
+          window.WebGISMapManager.focusFacility(alt.facility.id_faskes);
+        });
+        els.altList.appendChild(card);
+      }
+    }
+
+    els.originSummary.innerHTML = "";
+    for (const pkm of originPuskesmasList) {
+      const item = document.createElement("div");
+      item.className = "origin-item";
+      item.innerHTML = `
+        <strong>${pkm.nama_faskes} (${pkm.kategori_faskes})</strong>
+        <span>${pkm.alamat} &bull; Status koordinat: ${pkm.status_koordinat}</span>
+      `;
+      els.originSummary.appendChild(item);
+    }
+  }
+
+  function resetUI() {
+    els.form.reset();
+    els.formHint.textContent = "";
+
+    els.recActive.classList.add("hidden");
+    els.recTierPill.classList.add("hidden");
+    els.recEmpty.classList.remove("hidden");
+
+    els.altActive.classList.add("hidden");
+    els.altEmpty.classList.remove("hidden");
+
+    if (appData) {
+      window.WebGISMapManager.resetView(appData.facilities);
+    }
+  }
+
+  async function init() {
+    try {
+      appData = await window.WebGISDataLoader.loadAllData();
+      populateDropdowns(appData);
+      renderNonSpatialNotice(appData.facilities);
+      window.WebGISMapManager.initMap(appData);
+
+      els.form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const originKecamatan = els.selectKecamatan.value;
+        const kategoriKasus = els.selectPenyakit.value;
+
+        if (!originKecamatan || !kategoriKasus) {
+          els.formHint.textContent =
+            "Silakan pilih Kecamatan Asal dan Kategori Kondisi Penyakit terlebih dahulu.";
+          return;
+        }
+        els.formHint.textContent = "";
+
+        const result = window.WebGISReferralEngine.recommend({
+          originKecamatan,
+          kategoriKasus,
+          facilities: appData.facilities,
+          routesGeoJSON: appData.routesGeoJSON,
+          diseaseMatrix: appData.diseaseMatrix,
+          sirsServices: appData.sirsServices,
+        });
+
+        if (!result) {
+          els.formHint.textContent =
+            "Tidak ditemukan rute atau fasilitas yang sesuai pada dataset.";
+          return;
+        }
+
+        renderRecommendation(result);
+        window.WebGISMapManager.highlightRecommendation(result, appData.facilities);
+      });
+
+      els.btnReset.addEventListener("click", resetUI);
+    } catch (err) {
+      console.error(err);
+      els.formHint.textContent =
+        "Gagal memuat data WebGIS. Pastikan aplikasi dijalankan melalui server HTTP (bukan file://).";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

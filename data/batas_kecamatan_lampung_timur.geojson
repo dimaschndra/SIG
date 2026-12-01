@@ -1,0 +1,1078 @@
+{
+  "type": "FeatureCollection",
+  "name": "batas_kecamatan_lampung_timur",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.295,
+              -5.235
+            ],
+            [
+              105.395,
+              -5.235
+            ],
+            [
+              105.395,
+              -5.135
+            ],
+            [
+              105.295,
+              -5.135
+            ],
+            [
+              105.295,
+              -5.235
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Metro Kibang",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 76.78,
+        "penduduk_2024": 23453,
+        "kepadatan_km2": 305.5,
+        "zona_wilayah": "Barat",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.185,
+        "centroid_lon": 105.345
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.328,
+              -5.182
+            ],
+            [
+              105.428,
+              -5.182
+            ],
+            [
+              105.428,
+              -5.082
+            ],
+            [
+              105.328,
+              -5.082
+            ],
+            [
+              105.328,
+              -5.182
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Batanghari",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 148.88,
+        "penduduk_2024": 60644,
+        "kepadatan_km2": 407.3,
+        "zona_wilayah": "Barat",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.132,
+        "centroid_lon": 105.378
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.392,
+              -5.225
+            ],
+            [
+              105.492,
+              -5.225
+            ],
+            [
+              105.492,
+              -5.125
+            ],
+            [
+              105.392,
+              -5.125
+            ],
+            [
+              105.392,
+              -5.225
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Sekampung",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 130.34,
+        "penduduk_2024": 64133,
+        "kepadatan_km2": 492.0,
+        "zona_wilayah": "Tengah-Barat",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.175,
+        "centroid_lon": 105.442
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.465,
+              -5.192
+            ],
+            [
+              105.565,
+              -5.192
+            ],
+            [
+              105.565,
+              -5.092
+            ],
+            [
+              105.465,
+              -5.092
+            ],
+            [
+              105.465,
+              -5.192
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Marga Tiga",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 250.73,
+        "penduduk_2024": 46144,
+        "kepadatan_km2": 184.0,
+        "zona_wilayah": "Tengah",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.142,
+        "centroid_lon": 105.515
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.365,
+              -5.345
+            ],
+            [
+              105.465,
+              -5.345
+            ],
+            [
+              105.465,
+              -5.245
+            ],
+            [
+              105.365,
+              -5.245
+            ],
+            [
+              105.365,
+              -5.345
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Sekampung Udik",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 339.12,
+        "penduduk_2024": 73552,
+        "kepadatan_km2": 216.9,
+        "zona_wilayah": "Barat-Daya",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.295,
+        "centroid_lon": 105.415
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.57,
+              -5.502
+            ],
+            [
+              105.67,
+              -5.502
+            ],
+            [
+              105.67,
+              -5.402
+            ],
+            [
+              105.57,
+              -5.402
+            ],
+            [
+              105.57,
+              -5.502
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Jabung",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 267.85,
+        "penduduk_2024": 51361,
+        "kepadatan_km2": 191.8,
+        "zona_wilayah": "Selatan",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.452,
+        "centroid_lon": 105.62
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.735,
+              -5.575
+            ],
+            [
+              105.835,
+              -5.575
+            ],
+            [
+              105.835,
+              -5.475
+            ],
+            [
+              105.735,
+              -5.475
+            ],
+            [
+              105.735,
+              -5.575
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Pasir Sakti",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 193.94,
+        "penduduk_2024": 37493,
+        "kepadatan_km2": 193.3,
+        "zona_wilayah": "Tenggara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.525,
+        "centroid_lon": 105.785
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.665,
+              -5.522
+            ],
+            [
+              105.765,
+              -5.522
+            ],
+            [
+              105.765,
+              -5.422
+            ],
+            [
+              105.665,
+              -5.422
+            ],
+            [
+              105.665,
+              -5.522
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Waway Karya",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 211.07,
+        "penduduk_2024": 32754,
+        "kepadatan_km2": 155.2,
+        "zona_wilayah": "Selatan-Tenggara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.472,
+        "centroid_lon": 105.715
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.525,
+              -5.445
+            ],
+            [
+              105.625,
+              -5.445
+            ],
+            [
+              105.625,
+              -5.345
+            ],
+            [
+              105.525,
+              -5.345
+            ],
+            [
+              105.525,
+              -5.445
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Marga Sekampung",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 177.32,
+        "penduduk_2024": 26698,
+        "kepadatan_km2": 150.6,
+        "zona_wilayah": "Selatan",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.395,
+        "centroid_lon": 105.575
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.765,
+              -5.425
+            ],
+            [
+              105.865,
+              -5.425
+            ],
+            [
+              105.865,
+              -5.325
+            ],
+            [
+              105.765,
+              -5.325
+            ],
+            [
+              105.765,
+              -5.425
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Labuhan Maringgai",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 194.99,
+        "penduduk_2024": 72192,
+        "kepadatan_km2": 370.2,
+        "zona_wilayah": "Pesisir Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.375,
+        "centroid_lon": 105.815
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.71,
+              -5.335
+            ],
+            [
+              105.81,
+              -5.335
+            ],
+            [
+              105.81,
+              -5.235
+            ],
+            [
+              105.71,
+              -5.235
+            ],
+            [
+              105.71,
+              -5.335
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Mataram Baru",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 79.56,
+        "penduduk_2024": 28690,
+        "kepadatan_km2": 360.6,
+        "zona_wilayah": "Pesisir Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.285,
+        "centroid_lon": 105.76
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.685,
+              -5.355
+            ],
+            [
+              105.785,
+              -5.355
+            ],
+            [
+              105.785,
+              -5.255
+            ],
+            [
+              105.685,
+              -5.255
+            ],
+            [
+              105.685,
+              -5.355
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Bandar Sribhawono",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 185.71,
+        "penduduk_2024": 49909,
+        "kepadatan_km2": 268.7,
+        "zona_wilayah": "Tenggara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.305,
+        "centroid_lon": 105.735
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.725,
+              -5.292
+            ],
+            [
+              105.825,
+              -5.292
+            ],
+            [
+              105.825,
+              -5.192
+            ],
+            [
+              105.725,
+              -5.192
+            ],
+            [
+              105.725,
+              -5.292
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Melinting",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 139.3,
+        "penduduk_2024": 25808,
+        "kepadatan_km2": 185.3,
+        "zona_wilayah": "Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.242,
+        "centroid_lon": 105.775
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.732,
+              -5.385
+            ],
+            [
+              105.832,
+              -5.385
+            ],
+            [
+              105.832,
+              -5.285
+            ],
+            [
+              105.732,
+              -5.285
+            ],
+            [
+              105.732,
+              -5.385
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Gunung Pelindung",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 78.52,
+        "penduduk_2024": 21578,
+        "kepadatan_km2": 274.8,
+        "zona_wilayah": "Tenggara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.335,
+        "centroid_lon": 105.782
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.652,
+              -5.21
+            ],
+            [
+              105.752,
+              -5.21
+            ],
+            [
+              105.752,
+              -5.11
+            ],
+            [
+              105.652,
+              -5.11
+            ],
+            [
+              105.652,
+              -5.21
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Way Jepara",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 229.25,
+        "penduduk_2024": 56299,
+        "kepadatan_km2": 245.6,
+        "zona_wilayah": "Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.16,
+        "centroid_lon": 105.702
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.705,
+              -5.225
+            ],
+            [
+              105.805,
+              -5.225
+            ],
+            [
+              105.805,
+              -5.125
+            ],
+            [
+              105.705,
+              -5.125
+            ],
+            [
+              105.705,
+              -5.225
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Braja Selebah",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 247.61,
+        "penduduk_2024": 23474,
+        "kepadatan_km2": 94.8,
+        "zona_wilayah": "Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.175,
+        "centroid_lon": 105.755
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.625,
+              -5.175
+            ],
+            [
+              105.725,
+              -5.175
+            ],
+            [
+              105.725,
+              -5.075
+            ],
+            [
+              105.625,
+              -5.075
+            ],
+            [
+              105.625,
+              -5.175
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Labuhan Ratu",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 485.51,
+        "penduduk_2024": 45351,
+        "kepadatan_km2": 93.4,
+        "zona_wilayah": "Tengah-Timur",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.125,
+        "centroid_lon": 105.675
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.485,
+              -5.128
+            ],
+            [
+              105.585,
+              -5.128
+            ],
+            [
+              105.585,
+              -5.028
+            ],
+            [
+              105.485,
+              -5.028
+            ],
+            [
+              105.485,
+              -5.128
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Sukadana",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 756.76,
+        "penduduk_2024": 69655,
+        "kepadatan_km2": 92.0,
+        "zona_wilayah": "Pusat Kabupaten",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.078,
+        "centroid_lon": 105.535
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.522,
+              -5.085
+            ],
+            [
+              105.622,
+              -5.085
+            ],
+            [
+              105.622,
+              -4.985
+            ],
+            [
+              105.522,
+              -4.985
+            ],
+            [
+              105.522,
+              -5.085
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Bumi Agung",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 73.17,
+        "penduduk_2024": 18046,
+        "kepadatan_km2": 246.6,
+        "zona_wilayah": "Utara-Tengah",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.035,
+        "centroid_lon": 105.572
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.375,
+              -5.112
+            ],
+            [
+              105.475,
+              -5.112
+            ],
+            [
+              105.475,
+              -5.012
+            ],
+            [
+              105.375,
+              -5.012
+            ],
+            [
+              105.375,
+              -5.112
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Batanghari Nuban",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 180.69,
+        "penduduk_2024": 44391,
+        "kepadatan_km2": 245.7,
+        "zona_wilayah": "Barat-Laut",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.062,
+        "centroid_lon": 105.425
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.312,
+              -5.145
+            ],
+            [
+              105.412,
+              -5.145
+            ],
+            [
+              105.412,
+              -5.045
+            ],
+            [
+              105.312,
+              -5.045
+            ],
+            [
+              105.312,
+              -5.145
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Pekalongan",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 100.13,
+        "penduduk_2024": 49841,
+        "kepadatan_km2": 497.8,
+        "zona_wilayah": "Barat",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.095,
+        "centroid_lon": 105.362
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.395,
+              -5.032
+            ],
+            [
+              105.495,
+              -5.032
+            ],
+            [
+              105.495,
+              -4.932
+            ],
+            [
+              105.395,
+              -4.932
+            ],
+            [
+              105.395,
+              -5.032
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Raman Utara",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 161.37,
+        "penduduk_2024": 37651,
+        "kepadatan_km2": 233.3,
+        "zona_wilayah": "Utara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -4.982,
+        "centroid_lon": 105.445
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.452,
+              -5.095
+            ],
+            [
+              105.552,
+              -5.095
+            ],
+            [
+              105.552,
+              -4.995
+            ],
+            [
+              105.452,
+              -4.995
+            ],
+            [
+              105.452,
+              -5.095
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Purbolinggo",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 222.85,
+        "penduduk_2024": 44060,
+        "kepadatan_km2": 197.7,
+        "zona_wilayah": "Utara-Tengah",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -5.045,
+        "centroid_lon": 105.502
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.502,
+              -4.975
+            ],
+            [
+              105.602,
+              -4.975
+            ],
+            [
+              105.602,
+              -4.875
+            ],
+            [
+              105.502,
+              -4.875
+            ],
+            [
+              105.502,
+              -4.975
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Way Bungur",
+        "kab_kota": "Kabupaten Lampung Timur",
+        "luas_km2": 393.58,
+        "penduduk_2024": 24329,
+        "kepadatan_km2": 61.8,
+        "zona_wilayah": "Utara",
+        "status_wilayah": "Wilayah Fokus Utama",
+        "centroid_lat": -4.925,
+        "centroid_lon": 105.552
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.258,
+              -5.165
+            ],
+            [
+              105.358,
+              -5.165
+            ],
+            [
+              105.358,
+              -5.065
+            ],
+            [
+              105.258,
+              -5.065
+            ],
+            [
+              105.258,
+              -5.165
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Kota Metro",
+        "kab_kota": "Kota Metro",
+        "luas_km2": 68.74,
+        "penduduk_2024": 172000,
+        "kepadatan_km2": 2502.2,
+        "zona_wilayah": "Lintas Batas Barat",
+        "status_wilayah": "Wilayah Lintas Batas",
+        "centroid_lat": -5.115,
+        "centroid_lon": 105.308
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.21,
+              -5.46
+            ],
+            [
+              105.31,
+              -5.46
+            ],
+            [
+              105.31,
+              -5.36
+            ],
+            [
+              105.21,
+              -5.36
+            ],
+            [
+              105.21,
+              -5.46
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "nama_kec": "Kota Bandar Lampung",
+        "kab_kota": "Kota Bandar Lampung",
+        "luas_km2": 197.22,
+        "penduduk_2024": 1180000,
+        "kepadatan_km2": 5983.2,
+        "zona_wilayah": "Lintas Batas Provinsi",
+        "status_wilayah": "Wilayah Lintas Batas",
+        "centroid_lat": -5.41,
+        "centroid_lon": 105.26
+      }
+    }
+  ]
+}
