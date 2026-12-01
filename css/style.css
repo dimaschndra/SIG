@@ -773,3 +773,9 @@ body {
     min-height: 420px;
   }
 }
+
+/* Hilangkan kotak fokus hitam bawaan browser saat poligon Leaflet diklik */
+.leaflet-container .leaflet-interactive:focus,
+.leaflet-container path.leaflet-interactive:focus {
+  outline: none;
+}

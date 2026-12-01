@@ -202,6 +202,21 @@ window.WebGISMapManager = (function () {
             </div>
           </div>
         `);
+
+        layer.on("popupopen", () => {
+          layer.setStyle({
+            color: "#0f172a",
+            weight: 2.2,
+            fillOpacity: 0.65,
+          });
+          if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+            layer.bringToFront();
+          }
+        });
+
+        layer.on("popupclose", () => {
+          kecLayer.resetStyle(layer);
+        });
       },
     }).addTo(map);
 

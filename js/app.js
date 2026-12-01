@@ -10,6 +10,7 @@
   const els = {
     form: document.getElementById("referral-form"),
     selectKecamatan: document.getElementById("select-kecamatan"),
+    selectFaskesAsal: document.getElementById("select-faskes-asal"),
     selectPenyakit: document.getElementById("select-penyakit"),
     btnReset: document.getElementById("btn-reset"),
     formHint: document.getElementById("form-hint"),
@@ -67,6 +68,46 @@
       opt.value = row.kategori_kasus;
       opt.textContent = `${row.kategori_kasus} (${row.tingkat_kegawatan})`;
       els.selectPenyakit.appendChild(opt);
+    }
+
+    populateFaskesAsal("");
+  }
+
+  function populateFaskesAsal(kecamatan) {
+    const select = els.selectFaskesAsal;
+    if (!kecamatan || !appData) {
+      select.innerHTML = '<option value="">Pilih Kecamatan Asal terlebih dahulu</option>';
+      select.disabled = true;
+      return;
+    }
+
+    const pkmList = (appData.facilities || [])
+      .filter((f) => f.jenis_faskes === "Puskesmas" && f.kecamatan === kecamatan)
+      .sort((a, b) => a.nama_faskes.localeCompare(b.nama_faskes, "id"));
+
+    if (pkmList.length === 0) {
+      select.innerHTML = '<option value="">Tidak ada FKTP/Puskesmas terdata di kecamatan ini</option>';
+      select.disabled = true;
+      return;
+    }
+
+    select.disabled = false;
+    if (pkmList.length === 1) {
+      const p = pkmList[0];
+      select.innerHTML = "";
+      const opt = document.createElement("option");
+      opt.value = p.id_faskes;
+      opt.textContent = `${p.nama_faskes} (${p.kategori_faskes})`;
+      select.appendChild(opt);
+      select.value = p.id_faskes;
+    } else {
+      select.innerHTML = `<option value="">Pilih Faskes Pertama (${pkmList.length} tersedia)</option>`;
+      for (const p of pkmList) {
+        const opt = document.createElement("option");
+        opt.value = p.id_faskes;
+        opt.textContent = `${p.nama_faskes} (${p.kategori_faskes})`;
+        select.appendChild(opt);
+      }
     }
   }
 
@@ -176,6 +217,7 @@
 
   function resetUI() {
     els.form.reset();
+    populateFaskesAsal("");
     els.formHint.textContent = "";
 
     els.recActive.classList.add("hidden");
@@ -197,20 +239,27 @@
       renderNonSpatialNotice(appData.facilities);
       window.WebGISMapManager.initMap(appData);
 
+      els.selectKecamatan.addEventListener("change", () => {
+        populateFaskesAsal(els.selectKecamatan.value);
+        els.formHint.textContent = "";
+      });
+
       els.form.addEventListener("submit", (e) => {
         e.preventDefault();
         const originKecamatan = els.selectKecamatan.value;
+        const originFacilityId = els.selectFaskesAsal.value;
         const kategoriKasus = els.selectPenyakit.value;
 
-        if (!originKecamatan || !kategoriKasus) {
+        if (!originKecamatan || !originFacilityId || !kategoriKasus) {
           els.formHint.textContent =
-            "Silakan pilih Kecamatan Asal dan Kategori Kondisi Penyakit terlebih dahulu.";
+            "Silakan pilih Kecamatan Asal, Faskes Pertama, dan Kategori Kondisi Penyakit terlebih dahulu.";
           return;
         }
         els.formHint.textContent = "";
 
         const result = window.WebGISReferralEngine.recommend({
           originKecamatan,
+          originFacilityId,
           kategoriKasus,
           facilities: appData.facilities,
           routesGeoJSON: appData.routesGeoJSON,

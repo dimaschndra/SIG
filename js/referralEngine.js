@@ -276,6 +276,7 @@ window.WebGISReferralEngine = (function () {
    */
   function recommend({
     originKecamatan,
+    originFacilityId,
     kategoriKasus,
     facilities,
     routesGeoJSON,
@@ -283,9 +284,13 @@ window.WebGISReferralEngine = (function () {
     sirsServices,
   }) {
     const facilitiesById = new Map(facilities.map((f) => [f.id_faskes, f]));
-    const originPuskesmasList = facilities.filter(
+    const allKecPuskesmas = facilities.filter(
       (f) => f.jenis_faskes === "Puskesmas" && f.kecamatan === originKecamatan
     );
+    const selectedOrigin = originFacilityId
+      ? allKecPuskesmas.filter((f) => f.id_faskes === originFacilityId)
+      : allKecPuskesmas;
+    const originPuskesmasList = selectedOrigin.length > 0 ? selectedOrigin : allKecPuskesmas;
     const diseaseRow = diseaseMatrix.find((d) => d.kategori_kasus === kategoriKasus);
 
     if (!diseaseRow || originPuskesmasList.length === 0) {

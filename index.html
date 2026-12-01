@@ -19,7 +19,7 @@
   />
 
   <!-- App CSS -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -49,6 +49,12 @@
                 <label for="select-kecamatan" class="form-label">Kecamatan Asal</label>
                 <select id="select-kecamatan" class="form-select" required>
                   <option value="">Memuat 24 kecamatan...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="select-faskes-asal" class="form-label">Faskes Pertama (FKTP / Puskesmas)</label>
+                <select id="select-faskes-asal" class="form-select" required disabled>
+                  <option value="">Pilih Kecamatan Asal terlebih dahulu</option>
                 </select>
               </div>
               <div class="form-group">
@@ -85,7 +91,7 @@
             <!-- Initial Empty State -->
             <div id="rec-empty-state" class="info-empty-box">
               <p>Hasil rekomendasi akan muncul di sini.</p>
-              <span>Pilih <strong>Kecamatan Asal</strong> dan <strong>Kategori Kondisi Penyakit</strong>, lalu klik <em>Cari Faskes Rujukan</em>.</span>
+              <span>Pilih <strong>Kecamatan Asal</strong>, <strong>Faskes Pertama</strong>, dan <strong>Kategori Kondisi Penyakit</strong>, lalu klik <em>Cari Faskes Rujukan</em>.</span>
             </div>
 
             <!-- Active Recommendation State -->
@@ -198,9 +204,9 @@
   ></script>
 
   <!-- App Modules -->
-  <script src="js/dataLoader.js"></script>
-  <script src="js/referralEngine.js"></script>
-  <script src="js/mapManager.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/dataLoader.js?v=2"></script>
+  <script src="js/referralEngine.js?v=2"></script>
+  <script src="js/mapManager.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>
