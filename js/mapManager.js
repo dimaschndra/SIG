@@ -378,5 +378,6 @@ window.WebGISMapManager = (function () {
     highlightRecommendation,
     focusFacility,
     resetView,
+    invalidateSize: () => map && map.invalidateSize(),
   };
 })();

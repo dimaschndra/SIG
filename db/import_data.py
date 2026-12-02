@@ -41,7 +41,7 @@ def main():
 
     # Bersihkan tabel sebelum re-import agar idempotent
     cur.execute(
-        "TRUNCATE TABLE layanan_sirs_rs, rute_rujukan, matriks_penyakit, faskes, kecamatan, wilayah_administrasi RESTART IDENTITY CASCADE;"
+        "TRUNCATE TABLE riwayat_kapasitas_faskes, layanan_sirs_rs, rute_rujukan, matriks_penyakit, faskes, kecamatan, wilayah_administrasi RESTART IDENTITY CASCADE;"
     )
 
     # 1. Wilayah Administrasi
@@ -218,6 +218,41 @@ def main():
                         r.get("kelas"),
                         r.get("layanan_yang_tercantum_di_sirs"),
                         r.get("status_verifikasi"),
+                    ),
+                )
+
+    # 7. Riwayat Kapasitas Faskes (Time Series)
+    kap_path = os.path.join(DATA_DIR, "riwayat_kapasitas_faskes.csv")
+    if os.path.exists(kap_path):
+        with open(kap_path, "r", encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                tt = int(r["tempat_tidur_total"]) if r.get("tempat_tidur_total", "").strip() else None
+                bor = float(r["bor_persen"]) if r.get("bor_persen", "").strip() else None
+                spes = int(r["jumlah_spesialis"]) if r.get("jumlah_spesialis", "").strip() else None
+                cur.execute(
+                    """
+                    INSERT INTO riwayat_kapasitas_faskes (
+                        id_faskes, tahun, tempat_tidur_total, bor_persen,
+                        jumlah_spesialis, ringkasan_kapasitas, sumber_data, catatan
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (id_faskes, tahun) DO UPDATE SET
+                        tempat_tidur_total = EXCLUDED.tempat_tidur_total,
+                        bor_persen = EXCLUDED.bor_persen,
+                        jumlah_spesialis = EXCLUDED.jumlah_spesialis,
+                        ringkasan_kapasitas = EXCLUDED.ringkasan_kapasitas,
+                        sumber_data = EXCLUDED.sumber_data,
+                        catatan = EXCLUDED.catatan,
+                        updated_at = CURRENT_TIMESTAMP
+                    """,
+                    (
+                        r["id_faskes"],
+                        int(r["tahun"]),
+                        tt,
+                        bor,
+                        spes,
+                        r.get("ringkasan_kapasitas") or None,
+                        r.get("sumber_data") or "Profil Terverifikasi",
+                        r.get("catatan") or None,
                     ),
                 )
 

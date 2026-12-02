@@ -232,12 +232,55 @@
     }
   }
 
+  function setupTabs() {
+    const btns = document.querySelectorAll(".nav-tab-btn");
+    const panels = {
+      map: document.getElementById("tab-map"),
+      timeseries: document.getElementById("tab-timeseries"),
+      admin: document.getElementById("tab-admin"),
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        btns.forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(panels).forEach(([key, panel]) => {
+          if (!panel) return;
+          if (key === target) {
+            panel.classList.remove("hidden");
+            panel.classList.add("active");
+          } else {
+            panel.classList.add("hidden");
+            panel.classList.remove("active");
+          }
+        });
+        if (target === "map" && window.WebGISMapManager && window.WebGISMapManager.invalidateSize) {
+          setTimeout(() => window.WebGISMapManager.invalidateSize(), 80);
+        }
+      });
+    });
+  }
+
+  async function syncAllViews(offlineOnly) {
+    if (!offlineOnly) {
+      appData = await window.WebGISDataLoader.loadAllData();
+    }
+    populateDropdowns(appData);
+    renderNonSpatialNotice(appData.facilities);
+    window.WebGISMapManager.resetView(appData.facilities);
+    if (window.WebGISTimeSeries) window.WebGISTimeSeries.refresh(appData);
+    if (window.WebGISAdminDashboard) window.WebGISAdminDashboard.refresh(appData);
+  }
+
   async function init() {
     try {
+      setupTabs();
       appData = await window.WebGISDataLoader.loadAllData();
       populateDropdowns(appData);
       renderNonSpatialNotice(appData.facilities);
       window.WebGISMapManager.initMap(appData);
+      if (window.WebGISTimeSeries) window.WebGISTimeSeries.init(appData);
+      if (window.WebGISAdminDashboard) window.WebGISAdminDashboard.init(appData, syncAllViews);
 
       els.selectKecamatan.addEventListener("change", () => {
         populateFaskesAsal(els.selectKecamatan.value);

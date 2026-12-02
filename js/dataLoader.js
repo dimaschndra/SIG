@@ -117,6 +117,7 @@ window.WebGISDataLoader = (function () {
         const payload = await apiRes.json();
         if (payload && payload.facilities && payload.routesGeoJSON) {
           payload.facilities = payload.facilities.map(normalizeFacility);
+          payload.capacityHistory = payload.capacityHistory || [];
           payload.dataSource = payload.source || "api";
           return payload;
         }
@@ -132,6 +133,7 @@ window.WebGISDataLoader = (function () {
       routesGeoJSON,
       diseaseMatrix,
       sirsServices,
+      capacityHistory,
     ] = await Promise.all([
       fetchJSON("data/batas_administrasi_wilayah.geojson"),
       fetchJSON("data/batas_kecamatan_lampung_timur.geojson"),
@@ -139,6 +141,7 @@ window.WebGISDataLoader = (function () {
       fetchJSON("data/rute_alur_rujukan.geojson"),
       fetchCSV("data/matriks_rekomendasi_penyakit.csv"),
       fetchCSV("data/layanan_sirs_rs.csv").catch(() => []),
+      fetchCSV("data/riwayat_kapasitas_faskes.csv").catch(() => []),
     ]);
 
     const facilities = facilitiesRaw.map(normalizeFacility);
@@ -150,6 +153,7 @@ window.WebGISDataLoader = (function () {
       routesGeoJSON,
       diseaseMatrix,
       sirsServices,
+      capacityHistory,
       dataSource: "static-data-folder",
     };
   }
@@ -157,5 +161,6 @@ window.WebGISDataLoader = (function () {
   return {
     loadAllData,
     parseCSV,
+    normalizeFacility,
   };
 })();

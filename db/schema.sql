@@ -107,3 +107,19 @@ CREATE TABLE IF NOT EXISTS layanan_sirs_rs (
     layanan_tercantum   TEXT,
     status_verifikasi   TEXT
 );
+
+-- 7. Riwayat Kapasitas Faskes per Tahun/Periode (Time Series Terverifikasi, Non-Real-Time)
+CREATE TABLE IF NOT EXISTS riwayat_kapasitas_faskes (
+    id                  SERIAL PRIMARY KEY,
+    id_faskes           VARCHAR(20) NOT NULL REFERENCES faskes(id_faskes) ON DELETE CASCADE,
+    tahun               INTEGER NOT NULL,
+    tempat_tidur_total  INTEGER,
+    bor_persen          NUMERIC(5, 2),
+    jumlah_spesialis    INTEGER,
+    ringkasan_kapasitas TEXT,
+    sumber_data         TEXT NOT NULL,
+    catatan             TEXT,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_faskes_tahun UNIQUE (id_faskes, tahun)
+);
+CREATE INDEX IF NOT EXISTS idx_kapasitas_faskes_tahun ON riwayat_kapasitas_faskes (id_faskes, tahun);
