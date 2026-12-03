@@ -249,7 +249,7 @@ window.WebGISReferralEngine = (function () {
     } else {
       let distReason = `Aksesibilitas rute jalan terpendek: estimasi ${candidate.totalKm} km (${candidate.totalMenit} menit) dari ${candidate.originFacility.nama_faskes} via jaringan jalan OSRM`;
       if (candidate.hops.length > 2) {
-        distReason += ` melalui jalur berjenjang (${candidate.hopNames.join(" → ")})`;
+        distReason += ` melalui jalur berjenjang (${candidate.hopNames.join("  ke  ")})`;
       }
       if (nextCandidate) {
         distReason += `, lebih dekat dibandingkan kandidat alternatif ${nextCandidate.facility.nama_faskes} (${nextCandidate.totalKm} km / ${nextCandidate.totalMenit} menit)`;

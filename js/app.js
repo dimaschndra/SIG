@@ -156,7 +156,7 @@
 
     const jalurLabel =
       primary.hopNames && primary.hopNames.length > 1
-        ? `${referralType} • ${primary.hopNames.join(" → ")}`
+        ? `${referralType} | ${primary.hopNames.join("  ke  ")}`
         : referralType;
     els.recReferralType.textContent = jalurLabel;
 
@@ -190,8 +190,8 @@
           <div>
             <div class="alt-name">${alt.facility.nama_faskes}</div>
             <div class="alt-meta">
-              ${alt.isLocal ? "Faskes setempat" : `${alt.totalKm} km &bull; ~${Math.round(alt.totalMenit)} menit`}
-              &bull; ${alt.facility.kab_kota}
+              ${alt.isLocal ? "Faskes setempat" : `${alt.totalKm} km | ~${Math.round(alt.totalMenit)} menit`}
+              | ${alt.facility.kab_kota}
             </div>
           </div>
           <span class="badge-class ${altBadge.cls}">${altBadge.label}</span>
@@ -209,7 +209,7 @@
       item.className = "origin-item";
       item.innerHTML = `
         <strong>${pkm.nama_faskes} (${pkm.kategori_faskes})</strong>
-        <span>${pkm.alamat} &bull; Status koordinat: ${pkm.status_koordinat}</span>
+        <span>${pkm.alamat} | Status koordinat: ${pkm.status_koordinat}</span>
       `;
       els.originSummary.appendChild(item);
     }

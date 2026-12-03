@@ -78,28 +78,37 @@ window.WebGISMapManager = (function () {
   }
 
   function buildFacilityPopup(f) {
-    const kelasLabel =
-      f.kelas_faskes === "FKTP" ? "FKTP (Puskesmas)" : `RS Kelas ${f.kelas_faskes}`;
-    const coordNote =
-      f.status_koordinat === "TERVERIFIKASI_RIIL"
-        ? "Terverifikasi Riil"
-        : f.status_koordinat;
-    const bedInfo =
+    const cls = (f.kelas_faskes || "").toUpperCase();
+    const kelasLabel = cls === "FKTP" ? "FKTP" : `Kelas ${cls}`;
+    const badgeCls =
+      cls === "A" ? "kelas-a" : cls === "B" ? "kelas-b" : cls === "C" ? "kelas-c" : "kelas-fktp";
+
+    const bedRow =
       f.tempat_tidur_total > 0
-        ? `<div><strong>Kapasitas Terdata:</strong> ${f.tempat_tidur_total} TT (${f.tempat_tidur_reguler} reguler) <em>(bukan real-time)</em></div>`
+        ? `<div class="popup-row">
+             <span class="popup-label">Kapasitas</span>
+             <span class="popup-val">${f.tempat_tidur_total} tempat tidur (${f.tempat_tidur_reguler} reguler)</span>
+           </div>`
         : "";
 
     return `
-      <div>
-        <div class="popup-title">${f.nama_faskes}</div>
-        <div class="popup-meta">${kelasLabel} &bull; ${f.kab_kota}</div>
-        <div style="font-size:11.5px; color:#334155; margin-bottom:5px;">
-          <div><strong>Kecamatan:</strong> ${f.kecamatan || "-"}</div>
-          <div><strong>Layanan:</strong> ${f.layanan_unggulan || f.tingkat_pelayanan}</div>
-          ${bedInfo}
-          <div><strong>Alamat:</strong> ${f.alamat || "-"}</div>
+      <div class="faskes-popup">
+        <div class="popup-header">
+          <div class="popup-title">${f.nama_faskes}</div>
+          <span class="badge-class ${badgeCls}">${kelasLabel}</span>
         </div>
-        <span class="popup-tag">Koordinat: ${coordNote}</span>
+        <div class="popup-sub">${f.kab_kota || "-"} &mdash; Kec. ${f.kecamatan || "-"}</div>
+        <div class="popup-body">
+          <div class="popup-row">
+            <span class="popup-label">Layanan</span>
+            <span class="popup-val">${f.layanan_unggulan || f.tingkat_pelayanan || "-"}</span>
+          </div>
+          ${bedRow}
+          <div class="popup-row">
+            <span class="popup-label">Alamat</span>
+            <span class="popup-val">${f.alamat || "-"}</span>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -193,7 +202,7 @@ window.WebGISMapManager = (function () {
         layer.bindPopup(`
           <div>
             <div class="popup-title">${name}</div>
-            <div class="popup-meta">${p.kab_kota || ""} &bull; Zona ${p.zona_wilayah || "-"}</div>
+            <div class="popup-meta">${p.kab_kota || ""} | Zona ${p.zona_wilayah || "-"}</div>
             <div style="font-size:11.5px; color:#334155;">
               <div><strong>Luas:</strong> ${p.luas_km2 || "-"} km&sup2;</div>
               <div><strong>Penduduk (2024):</strong> ${

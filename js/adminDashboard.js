@@ -557,5 +557,19 @@ window.WebGISAdminDashboard = (function () {
     renderFacilityTable();
   }
 
+function toggleAdminEditorView(showEditor) {
+  const listView = document.getElementById("admin-list-view");
+  const editorView = document.getElementById("admin-editor-view");
+  if (!listView || !editorView) return;
+  if (showEditor) {
+    listView.classList.add("hidden");
+    editorView.classList.remove("hidden");
+    editorView.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    editorView.classList.add("hidden");
+    listView.classList.remove("hidden");
+  }
+}
+
   return { init, refresh };
 })();
