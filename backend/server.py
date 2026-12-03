@@ -112,9 +112,12 @@ def load_from_postgis(db_url):
 
     conn = psycopg2.connect(db_url)
     cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'postgis';")
+    has_postgis = cur.fetchone() is not None
+    geom_select = "ST_AsGeoJSON(geom)::json" if has_postgis else "geom::json"
 
     cur.execute(
-        """
+        f"""
         SELECT json_build_object(
             'type', 'FeatureCollection',
             'features', COALESCE(json_agg(
@@ -125,7 +128,7 @@ def load_from_postgis(db_url):
                         'kab_kota', kab_kota,
                         'status_wilayah', status_wilayah
                     ),
-                    'geometry', ST_AsGeoJSON(geom)::json
+                    'geometry', {geom_select}
                 )
             ), '[]'::json)
         ) AS fc FROM wilayah_administrasi;
@@ -134,7 +137,7 @@ def load_from_postgis(db_url):
     wilayah_gj = cur.fetchone()["fc"]
 
     cur.execute(
-        """
+        f"""
         SELECT json_build_object(
             'type', 'FeatureCollection',
             'features', COALESCE(json_agg(
@@ -151,7 +154,7 @@ def load_from_postgis(db_url):
                         'centroid_lat', centroid_lat,
                         'centroid_lon', centroid_lon
                     ),
-                    'geometry', ST_AsGeoJSON(geom)::json
+                    'geometry', {geom_select}
                 )
             ), '[]'::json)
         ) AS fc FROM kecamatan;
@@ -179,7 +182,7 @@ def load_from_postgis(db_url):
         facilities.append(row)
 
     cur.execute(
-        """
+        f"""
         SELECT json_build_object(
             'type', 'FeatureCollection',
             'features', COALESCE(json_agg(
@@ -203,7 +206,7 @@ def load_from_postgis(db_url):
                         'jumlah_node_jalan', jumlah_node_jalan,
                         'status_rute', status_rute
                     ),
-                    'geometry', ST_AsGeoJSON(geom)::json
+                    'geometry', {geom_select}
                 )
             ), '[]'::json)
         ) AS fc FROM rute_rujukan;
@@ -352,7 +355,13 @@ def upsert_facility(payload, target_id=None):
                     num += 1
                 fid = f"{prefix}{num:03d}"
 
-            geom_sql = "ST_SetSRID(ST_MakePoint(%s, %s), 4326)" if has_coords else "NULL"
+            cur.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'postgis';")
+            has_postgis = cur.fetchone() is not None
+            geom_sql = (
+                ("ST_SetSRID(ST_MakePoint(%s, %s), 4326)" if has_postgis else "jsonb_build_object('type', 'Point', 'coordinates', jsonb_build_array(%s, %s))")
+                if has_coords
+                else "NULL"
+            )
             params = [
                 fid,
                 (payload.get("kode_sirs") or "-").strip() or "-",

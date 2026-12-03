@@ -36,8 +36,25 @@ def main():
     conn.autocommit = False
     cur = conn.cursor()
 
+    cur.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'postgis';")
+    has_postgis = cur.fetchone() is not None
+    print(f"Mode database: {'PostgreSQL + PostGIS' if has_postgis else 'PostgreSQL (JSONB GeoJSON fallback, PostGIS tidak terpasang)'}")
+
     with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
-        cur.execute(f.read())
+        schema_sql = f.read()
+
+    if not has_postgis:
+        import re
+        schema_sql = re.sub(r"CREATE EXTENSION IF NOT EXISTS postgis;\s*", "", schema_sql)
+        schema_sql = re.sub(r"GEOMETRY\([^)]+\)", "JSONB", schema_sql)
+        schema_sql = re.sub(r"CREATE INDEX IF NOT EXISTS \S+ ON \S+ USING GIST \([^)]+\);\s*", "", schema_sql)
+
+    cur.execute(schema_sql)
+
+    def geom_expr(is_point=False):
+        if has_postgis:
+            return "ST_SetSRID(ST_MakePoint(%s, %s), 4326)" if is_point else "ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)"
+        return "jsonb_build_object('type', 'Point', 'coordinates', jsonb_build_array(%s, %s))" if is_point else "%s::jsonb"
 
     # Bersihkan tabel sebelum re-import agar idempotent
     cur.execute(
@@ -51,9 +68,9 @@ def main():
         p = feat["properties"]
         geom_json = json.dumps(to_multipolygon(feat["geometry"]))
         cur.execute(
-            """
+            f"""
             INSERT INTO wilayah_administrasi (nama_wilayah, kab_kota, status_wilayah, geom)
-            VALUES (%s, %s, %s, ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))
+            VALUES (%s, %s, %s, {geom_expr()})
             """,
             (p.get("nama_wilayah"), p.get("kab_kota"), p.get("status_wilayah"), geom_json),
         )
@@ -65,12 +82,12 @@ def main():
         p = feat["properties"]
         geom_json = json.dumps(to_multipolygon(feat["geometry"]))
         cur.execute(
-            """
+            f"""
             INSERT INTO kecamatan (
                 nama_kec, kab_kota, luas_km2, penduduk_2024, kepadatan_km2,
                 zona_wilayah, status_wilayah, centroid_lat, centroid_lon, geom
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, {geom_expr()})
             """,
             (
                 p.get("nama_kec"),
@@ -91,11 +108,7 @@ def main():
         for r in csv.DictReader(f):
             lat = float(r["latitude"]) if r.get("latitude") else None
             lon = float(r["longitude"]) if r.get("longitude") else None
-            geom_sql = (
-                "ST_SetSRID(ST_MakePoint(%s, %s), 4326)"
-                if lat is not None and lon is not None
-                else "NULL"
-            )
+            geom_sql = geom_expr(is_point=True) if lat is not None and lon is not None else "NULL"
             params = [
                 r["id_faskes"],
                 r["kode_sirs"],
@@ -170,14 +183,14 @@ def main():
         p = feat["properties"]
         geom_json = json.dumps(feat["geometry"])
         cur.execute(
-            """
+            f"""
             INSERT INTO rute_rujukan (
                 id_rute, nama_rute, asal_faskes, asal_id, asal_wilayah, asal_kecamatan,
                 tujuan_faskes, tujuan_id, tujuan_kelas, tipe_rujukan, kategori_rujukan,
                 kategori_kasus, jarak_jalan_km, estimasi_menit, jumlah_node_jalan, status_rute, geom
             ) VALUES (
                 %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)
+                {geom_expr()}
             )
             """,
             (
