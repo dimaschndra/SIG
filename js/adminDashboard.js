@@ -11,6 +11,7 @@ window.WebGISAdminDashboard = (function () {
 
   const OFFLINE_STORAGE_KEY = "webgis_lamtim_offline_updates_v1";
   const TOKEN_KEY = "webgis_admin_token_v1";
+  const PAGE_SIZE = 10;
 
   let state = {
     appData: null,
@@ -18,6 +19,9 @@ window.WebGISAdminDashboard = (function () {
     editingId: null,
     parsedCsvRows: [],
     adminToken: sessionStorage.getItem(TOKEN_KEY) || "",
+    currentPage: 1,
+    pickerMap: null,
+    pickerMarker: null,
   };
 
   function el(id) {
@@ -169,12 +173,29 @@ window.WebGISAdminDashboard = (function () {
       return true;
     });
 
-    if (rows.length === 0) {
+    const totalRows = rows.length;
+    const totalPages = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    if (state.currentPage < 1) state.currentPage = 1;
+
+    const pageInfo = el("admin-page-info");
+    const prevBtn = el("btn-admin-prev");
+    const nextBtn = el("btn-admin-next");
+    if (pageInfo) {
+      pageInfo.textContent = `Halaman ${state.currentPage} dari ${totalPages} (${totalRows} faskes)`;
+    }
+    if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
+
+    if (totalRows === 0) {
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tidak ada faskes yang cocok.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = rows
+    const startIdx = (state.currentPage - 1) * PAGE_SIZE;
+    const pageRows = rows.slice(startIdx, startIdx + PAGE_SIZE);
+
+    tbody.innerHTML = pageRows
       .map((f, idx) => {
         const coordText = f.hasValidCoords
           ? `${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`
@@ -185,7 +206,7 @@ window.WebGISAdminDashboard = (function () {
         const kelasLabel = f.kelas_faskes === "FKTP" ? "FKTP" : `Kelas ${f.kelas_faskes || "-"}`;
         return `
           <tr>
-            <td>${idx + 1}</td>
+            <td>${startIdx + idx + 1}</td>
             <td><strong>${f.nama_faskes}</strong><br/><span style="color:#64748b;font-size:11px;">${f.id_faskes}</span></td>
             <td>${kelasLabel}<br/><span style="color:#64748b;font-size:11px;">${f.kecamatan || "-"}, ${f.kab_kota || "-"}</span></td>
             <td style="font-family:monospace;font-size:11px;">${coordText}</td>
@@ -249,6 +270,7 @@ window.WebGISAdminDashboard = (function () {
     if (titleEl) titleEl.textContent = "Form Tambah Faskes";
     el("admin-form-mode-badge").textContent = "Mode: Tambah Baru";
     hideStatus("admin-form-status");
+    syncPickerFromInputs();
   }
 
   function loadFacilityToForm(idFaskes) {
@@ -580,9 +602,36 @@ window.WebGISAdminDashboard = (function () {
     renderSummaryCards();
     renderFacilityTable();
 
-    el("admin-search-faskes").addEventListener("input", renderFacilityTable);
-    el("admin-filter-kec").addEventListener("change", renderFacilityTable);
-    el("admin-filter-kelas").addEventListener("change", renderFacilityTable);
+    el("admin-search-faskes").addEventListener("input", () => {
+      state.currentPage = 1;
+      renderFacilityTable();
+    });
+    el("admin-filter-kec").addEventListener("change", () => {
+      state.currentPage = 1;
+      renderFacilityTable();
+    });
+    el("admin-filter-kelas").addEventListener("change", () => {
+      state.currentPage = 1;
+      renderFacilityTable();
+    });
+    const prevBtn = el("btn-admin-prev");
+    const nextBtn = el("btn-admin-next");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (state.currentPage > 1) {
+          state.currentPage--;
+          renderFacilityTable();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        state.currentPage++;
+        renderFacilityTable();
+      });
+    }
+    el("adm-lat").addEventListener("input", syncPickerFromInputs);
+    el("adm-lon").addEventListener("input", syncPickerFromInputs);
     el("btn-admin-add-new").addEventListener("click", () => {
       resetForm();
       toggleAdminEditorView(true);
@@ -609,6 +658,89 @@ window.WebGISAdminDashboard = (function () {
     renderFacilityTable();
   }
 
+  function setPickerCoords(lat, lon, panMap) {
+    const latInput = el("adm-lat");
+    const lonInput = el("adm-lon");
+    const pill = el("admin-picker-coords-pill");
+    const rLat = Number(lat.toFixed(6));
+    const rLon = Number(lon.toFixed(6));
+    if (latInput) latInput.value = rLat;
+    if (lonInput) lonInput.value = rLon;
+    if (pill) pill.textContent = `${rLat}, ${rLon}`;
+
+    if (state.pickerMap) {
+      if (!state.pickerMarker) {
+        state.pickerMarker = L.marker([rLat, rLon], { draggable: true }).addTo(state.pickerMap);
+        state.pickerMarker.on("dragend", (ev) => {
+          const pos = ev.target.getLatLng();
+          setPickerCoords(pos.lat, pos.lng, false);
+        });
+      } else {
+        state.pickerMarker.setLatLng([rLat, rLon]);
+      }
+      if (panMap) {
+        state.pickerMap.setView([rLat, rLon], Math.max(state.pickerMap.getZoom(), 12));
+      }
+    }
+  }
+
+  function syncPickerFromInputs() {
+    const lat = Number.parseFloat((el("adm-lat") || {}).value);
+    const lon = Number.parseFloat((el("adm-lon") || {}).value);
+    const pill = el("admin-picker-coords-pill");
+    if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
+      if (pill) pill.textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+      if (state.pickerMap) {
+        if (!state.pickerMarker) {
+          state.pickerMarker = L.marker([lat, lon], { draggable: true }).addTo(state.pickerMap);
+          state.pickerMarker.on("dragend", (ev) => {
+            const pos = ev.target.getLatLng();
+            setPickerCoords(pos.lat, pos.lng, false);
+          });
+        } else {
+          state.pickerMarker.setLatLng([lat, lon]);
+        }
+        state.pickerMap.setView([lat, lon], Math.max(state.pickerMap.getZoom(), 12));
+      }
+    } else {
+      if (pill) pill.textContent = "Klik peta";
+      if (state.pickerMap && state.pickerMarker) {
+        state.pickerMap.removeLayer(state.pickerMarker);
+        state.pickerMarker = null;
+      }
+    }
+  }
+
+  function ensurePickerMap() {
+    const container = el("admin-picker-map");
+    if (!container || typeof L === "undefined") return;
+    if (!state.pickerMap) {
+      state.pickerMap = L.map(container, { center: [-5.12, 105.55], zoom: 10 });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap",
+      }).addTo(state.pickerMap);
+
+      if (state.appData && state.appData.kecamatanGeoJSON) {
+        L.geoJSON(state.appData.kecamatanGeoJSON, {
+          style: { color: "#475569", weight: 1, fillColor: "#e2e8f0", fillOpacity: 0.25 },
+          interactive: false,
+        }).addTo(state.pickerMap);
+      }
+
+      state.pickerMap.on("click", (ev) => {
+        setPickerCoords(ev.latlng.lat, ev.latlng.lng, false);
+      });
+    }
+
+    setTimeout(() => {
+      if (state.pickerMap) {
+        state.pickerMap.invalidateSize();
+        syncPickerFromInputs();
+      }
+    }, 100);
+  }
+
 function toggleAdminEditorView(showEditor) {
   const listView = document.getElementById("admin-list-view");
   const editorView = document.getElementById("admin-editor-view");
@@ -616,6 +748,7 @@ function toggleAdminEditorView(showEditor) {
   if (showEditor) {
     listView.classList.add("hidden");
     editorView.classList.remove("hidden");
+    ensurePickerMap();
     editorView.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
     editorView.classList.add("hidden");

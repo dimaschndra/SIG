@@ -13,7 +13,7 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  <link rel="stylesheet" href="css/style.css?v=408" />
+  <link rel="stylesheet" href="css/style.css?v=412" />
 </head>
 <body>
   <div class="app-shell">
@@ -25,9 +25,9 @@
         </div>
       </div>
       <nav class="header-tabs" aria-label="Navigasi Halaman WebGIS">
-        <button type="button" class="nav-tab-btn active" data-tab="map">Peta &amp; Rekomendasi Rujukan</button>
-        <button type="button" class="nav-tab-btn" data-tab="timeseries">Time Series Kapasitas Rujukan</button>
-        <button type="button" class="nav-tab-btn" data-tab="admin">Dashboard Admin</button>
+        <button type="button" class="nav-tab-btn active" data-tab="map">Cari Rute &amp; Peta Rujukan</button>
+        <button type="button" class="nav-tab-btn" data-tab="timeseries">Riwayat Kapasitas Faskes</button>
+        <button type="button" class="nav-tab-btn" data-tab="admin">Kelola Data (Admin)</button>
       </nav>
     </header>
 
@@ -200,6 +200,7 @@
             <p class="page-sub">Data historis &amp; profil kapasitas terverifikasi per tahun/periode (bukan ketersediaan bed real-time). Sel kosong ditampilkan transparan sebagai <em>Belum terdata</em>.</p>
           </div>
           <div class="ts-filters">
+            <input type="text" id="ts-search-input" class="form-input ts-search-input" placeholder="Cari faskes, tahun, atau sumber..." />
             <select id="ts-filter-kelas" class="form-select form-select-sm">
               <option value="">Semua Kelas / Tipe</option>
               <option value="FKTP">FKTP / Puskesmas</option>
@@ -244,6 +245,7 @@
           <section class="card">
             <div class="card-header">
               <h3 class="card-title">Tabel Riwayat Kapasitas Faskes (Terverifikasi)</h3>
+              <span id="ts-table-limit-info" class="tier-pill">Maks. 10 baris</span>
             </div>
             <div class="card-body table-wrap">
               <table class="data-table">
@@ -260,6 +262,11 @@
                 </thead>
                 <tbody id="ts-table-body"></tbody>
               </table>
+              <div class="admin-pagination" id="ts-pagination">
+                <button type="button" id="btn-ts-prev" class="btn btn-secondary btn-sm">Sebelumnya</button>
+                <span id="ts-page-info" class="page-sub">Halaman 1 dari 1</span>
+                <button type="button" id="btn-ts-next" class="btn btn-secondary btn-sm">Berikutnya</button>
+              </div>
             </div>
           </section>
         </div>
@@ -358,6 +365,11 @@
                     <tbody id="admin-faskes-tbody"></tbody>
                   </table>
                 </div>
+                <div class="admin-pagination" id="admin-pagination">
+                  <button type="button" id="btn-admin-prev" class="btn btn-secondary btn-sm">Sebelumnya</button>
+                  <span id="admin-page-info" class="page-sub">Halaman 1 dari 1</span>
+                  <button type="button" id="btn-admin-next" class="btn btn-secondary btn-sm">Berikutnya</button>
+                </div>
               </div>
             </section>
 
@@ -398,7 +410,18 @@
 
           <!-- Halaman / Tampilan Form Tambah & Edit Faskes -->
           <div id="admin-editor-view" class="hidden">
-            <section class="card admin-editor-card">
+            <div class="admin-editor-split">
+              <section class="card admin-picker-card">
+                <div class="card-header">
+                  <h2 class="card-title">Pilih Titik Koordinat di Peta</h2>
+                  <span id="admin-picker-coords-pill" class="tier-pill">Klik peta</span>
+                </div>
+                <div class="card-body">
+                  <div id="admin-picker-map" class="admin-picker-map" aria-label="Peta pilih koordinat faskes"></div>
+                  <p class="page-sub" style="margin-top:8px;">Klik lokasi pada peta atau geser marker untuk mengisi <strong>Latitude</strong> &amp; <strong>Longitude</strong> secara otomatis.</p>
+                </div>
+              </section>
+              <section class="card admin-editor-card">
               <div class="card-header editor-header">
                 <div class="editor-header-left">
                   <button type="button" id="btn-admin-back-list" class="btn btn-secondary btn-sm">Kembali ke Daftar</button>
@@ -504,6 +527,7 @@
                 </form>
               </div>
             </section>
+            </div>
           </div>
         </div>
       </div>
@@ -519,8 +543,8 @@
   <script src="js/dataLoader.js?v=402"></script>
   <script src="js/referralEngine.js?v=403"></script>
   <script src="js/mapManager.js?v=406"></script>
-  <script src="js/timeSeries.js?v=402"></script>
-  <script src="js/adminDashboard.js?v=404"></script>
+  <script src="js/timeSeries.js?v=412"></script>
+  <script src="js/adminDashboard.js?v=410"></script>
   <script src="js/app.js?v=408"></script>
 </body>
 </html>
