@@ -105,6 +105,11 @@ window.WebGISReferralEngine = (function () {
     const kasus = (diseaseRow.kategori_kasus || "").toLowerCase();
     const tingkat = (diseaseRow.tingkat_kegawatan || "").toLowerCase();
     const allFacilities = Array.from(facilitiesById.values());
+    const allHospitals = allFacilities.filter((f) => f.jenis_faskes !== "Puskesmas");
+    const byKelas = (kelasArr) =>
+      allHospitals
+        .filter((f) => kelasArr.includes((f.kelas_faskes || "").toUpperCase()))
+        .map((f) => f.id_faskes);
 
     // 1. Primer (Non-Spesialistik): ditangani di Puskesmas kecamatan asal
     if (tingkat.includes("primer") && !tingkat.includes("rawat inap")) {
@@ -119,8 +124,8 @@ window.WebGISReferralEngine = (function () {
       const rawatInapLocal = originPuskesmasList.filter((p) =>
         (p.kategori_faskes || "").toLowerCase().includes("rawat inap")
       );
-      const rsAnak = allFacilities
-        .filter((f) => f.jenis_faskes !== "Puskesmas" && f.poli_anak)
+      const rsAnak = allHospitals
+        .filter((f) => f.poli_anak || ["B", "C"].includes((f.kelas_faskes || "").toUpperCase()))
         .map((f) => f.id_faskes);
 
       if (rawatInapLocal.length > 0) {
@@ -136,19 +141,19 @@ window.WebGISReferralEngine = (function () {
       };
     }
 
-    // 3. Tersier Katastropik / Onkologi (RS Kelas A Bandar Lampung)
+    // 3. Tersier Katastropik / Onkologi (RS Kelas A)
     if (tingkat.includes("tersier") || kasus.includes("koroner") || kasus.includes("kanker")) {
       return {
         mode: "REFERRAL",
-        targetIds: ["RS007", "RS008"],
+        targetIds: byKelas(["A"]),
       };
     }
 
-    // 4. Neurologi / Bedah Saraf Akut (RS Kelas B Metro / Kelas A Bandar Lampung)
+    // 4. Neurologi / Bedah Saraf Akut (RS Kelas B / Kelas A)
     if (tingkat.includes("neurologi") || kasus.includes("stroke")) {
       return {
         mode: "REFERRAL",
-        targetIds: ["RS006", "RS007", "RS008"],
+        targetIds: byKelas(["A", "B"]),
       };
     }
 
@@ -156,25 +161,36 @@ window.WebGISReferralEngine = (function () {
     if (kasus.includes("hemodialisa") || kasus.includes("gagal ginjal")) {
       return {
         mode: "REFERRAL",
-        targetIds: allFacilities
-          .filter((f) => f.jenis_faskes !== "Puskesmas" && f.hemodialisa)
+        targetIds: allHospitals
+          .filter((f) => f.hemodialisa || (f.layanan_unggulan || "").toLowerCase().includes("hemodialisa"))
           .map((f) => f.id_faskes),
       };
     }
 
-    // 6. Kegawatdaruratan KIA (PONEK / RSIA)
+    // 6. Kegawatdaruratan KIA (PONEK / RSIA / Kelas C & B)
     if (tingkat.includes("kia") || kasus.includes("preeklamsia")) {
       return {
         mode: "REFERRAL",
-        targetIds: ["RS001", "RS004", "RS005", "RS002", "RS003", "RS006"],
+        targetIds: byKelas(["B", "C"]),
       };
     }
 
-    // 7. Spesialistik Dasar (Kelas C: Penyakit Dalam, Anak, Obgyn, Bedah)
+    // 7. Spesialistik Dasar (RS Kelas C & B, termasuk RSUD baru yang ditambahkan admin)
     return {
       mode: "REFERRAL",
-      targetIds: ["RS001", "RS002", "RS003", "RS006"],
+      targetIds: byKelas(["B", "C"]),
     };
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
   }
 
   function classifyReferralType(targetFacility) {
@@ -328,7 +344,31 @@ window.WebGISReferralEngine = (function () {
           const targetFac = facilitiesById.get(targetId);
           if (!targetFac) continue;
 
-          const path = findShortestPath(adj, pkm.id_faskes, targetId);
+          let path = findShortestPath(adj, pkm.id_faskes, targetId);
+          if (!path && pkm.hasValidCoords && targetFac.hasValidCoords) {
+            const straightKm = haversineKm(pkm.lat, pkm.lon, targetFac.lat, targetFac.lon);
+            const estKm = Number((straightKm * 1.28).toFixed(2));
+            const estMenit = Number(((estKm / 45) * 60).toFixed(1));
+            path = {
+              totalKm: estKm,
+              totalMenit: estMenit,
+              hops: [pkm.id_faskes, targetId],
+              segments: [
+                {
+                  from: pkm.id_faskes,
+                  to: targetId,
+                  nama_rute: `${pkm.nama_faskes} → ${targetFac.nama_faskes}`,
+                  jarak_km: estKm,
+                  menit: estMenit,
+                  status_rute: "Estimasi Jarak Langsung (Faskes Baru)",
+                  coordinates: [
+                    [pkm.lon, pkm.lat],
+                    [targetFac.lon, targetFac.lat],
+                  ],
+                },
+              ],
+            };
+          }
           if (!path) continue;
 
           const existing = bestPerTarget.get(targetId);

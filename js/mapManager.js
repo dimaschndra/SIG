@@ -23,6 +23,7 @@ window.WebGISMapManager = (function () {
   let kecLayer = null;
   let kecLabelsLayer = null;
   let wilayahLayer = null;
+  let routeSegmentLayers = [];
   let routesBgLayer = null;
   let activeRouteLayer = null;
   let markersLayer = null;
@@ -300,6 +301,7 @@ window.WebGISMapManager = (function () {
 
   function highlightRecommendation(result, allFacilities) {
     activeRouteLayer.clearLayers();
+    routeSegmentLayers = [];
     if (!result || !result.primary) return;
 
     const primary = result.primary;
@@ -320,29 +322,31 @@ window.WebGISMapManager = (function () {
       bounds.extend([primary.facility.lat, primary.facility.lon]);
     }
 
-    // Gambar setiap segmen rute aktif
+    // Gambar setiap segmen rute aktif dengan warna kontras per tahap
     if (primary.segments && primary.segments.length > 0) {
       primary.segments.forEach((seg, idx) => {
         if (!seg.coordinates || seg.coordinates.length === 0) return;
         const latLngs = seg.coordinates.map(([lon, lat]) => [lat, lon]);
 
-        // Garis luar putih untuk kontras
+        // Garis luar putih (non-interaktif agar tidak menghalangi klik jalur)
         L.polyline(latLngs, {
           color: "#ffffff",
-          weight: 8,
-          opacity: 0.9,
+          weight: 9,
+          opacity: 0.92,
+          interactive: false,
         }).addTo(activeRouteLayer);
 
-        // Garis utama oranye-merah tebal
+        // Tahap 1: Oranye terang (#f59e0b), Tahap 2+: Ungu tegas (#9333ea)
+        const routeColor = idx === 0 ? "#f59e0b" : "#9333ea";
         const routeLine = L.polyline(latLngs, {
-          color: idx === 0 ? "#ea580c" : "#dc2626",
-          weight: 5,
-          opacity: 0.95,
+          color: routeColor,
+          weight: 5.5,
+          opacity: 0.98,
         }).addTo(activeRouteLayer);
 
         routeLine.bindPopup(`
           <div>
-            <div class="popup-title">Segmen ${idx + 1}: ${seg.nama_rute}</div>
+            <div class="popup-title">Tahap ${idx + 1}: ${seg.nama_rute}</div>
             <div style="font-size:11.5px; color:#334155;">
               <div><strong>Jarak Segmen:</strong> ${seg.jarak_km} km</div>
               <div><strong>Estimasi Waktu:</strong> ${seg.menit} menit</div>
@@ -351,9 +355,13 @@ window.WebGISMapManager = (function () {
           </div>
         `);
 
+        routeSegmentLayers.push(routeLine);
         bounds.extend(routeLine.getBounds());
       });
     }
+
+    if (activeRouteLayer && activeRouteLayer.bringToFront) activeRouteLayer.bringToFront();
+    if (markersLayer && markersLayer.bringToFront) markersLayer.bringToFront();
 
     if (bounds.isValid()) {
       map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: true });
@@ -362,6 +370,14 @@ window.WebGISMapManager = (function () {
     const targetMarker = markerById.get(primary.facility.id_faskes);
     if (targetMarker) {
       targetMarker.openPopup();
+    }
+  }
+
+  function focusRouteSegment(segmentIdx) {
+    const line = routeSegmentLayers[segmentIdx];
+    if (line && map) {
+      map.fitBounds(line.getBounds().pad(0.25), { maxZoom: 13, animate: true });
+      line.openPopup();
     }
   }
 
@@ -386,6 +402,7 @@ window.WebGISMapManager = (function () {
     initMap,
     highlightRecommendation,
     focusFacility,
+    focusRouteSegment,
     resetView,
     invalidateSize: () => map && map.invalidateSize(),
   };

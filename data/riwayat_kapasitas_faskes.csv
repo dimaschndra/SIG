@@ -37,7 +37,11 @@ RS002,RS AKA Medika Sribhawono,2025,100,3.5,9,BTO: 6x | TOI: 59 hari | ALOS: 0 h
 RS003,RS Umum Permata Hati Way Jepara,2025,103,24.2,18,BTO: 303x | TOI: 1 hari | ALOS: 0 hari | Dokter Umum: 11,"Dinkes Lampung Timur Profil Kesehatan 2025 (Tabel 5, 6, 7, 13)","Terverifikasi per-RS dari Tabel 5, 6, 7, 13 Profil Kesehatan 2025"
 RS005,RSIA Ibunda,2025,74,96.0,5,BTO: 112x | TOI: 0 hari | ALOS: 3 hari | Dokter Umum: 2,"Dinkes Lampung Timur Profil Kesehatan 2025 (Tabel 5, 6, 7, 13)","Terverifikasi per-RS dari Tabel 5, 6, 7, 13 Profil Kesehatan 2025"
 RS004,RSIA Mawar,2025,25,13.0,3,BTO: 16x | TOI: 20 hari | ALOS: 2 hari | Dokter Umum: 3,"Dinkes Lampung Timur Profil Kesehatan 2025 (Tabel 5, 6, 7, 13)","Terverifikasi per-RS dari Tabel 5, 6, 7, 13 Profil Kesehatan 2025"
+RS009,RSPTN UNU LAMPUNG,2025,50,12.0,5,IGD 24 JAM,Dinas Kesehatan,Input melalui Dashboard Admin
+RS010,RSPTN UNU LAMPUNG,2025,50,12.0,5,IGD 24 JAM,Dinas Kesehatan,Input melalui Dashboard Admin
+RS011,RSPTN UNU LAMPUNG,2025,50,12.0,5,IGD 24 JAM,Dinas Kesehatan,Input melalui Dashboard Admin
 RS001,RSUD KH. Ahmad Hanafiah (Sukadana),2025,130,52.9,27,BTO: 73x | TOI: 2 hari | ALOS: 2 hari | Dokter Umum: 46 | Subspesialis: 1,"Dinkes Lampung Timur Profil Kesehatan 2025 (Tabel 5, 6, 7, 13)","Terverifikasi per-RS dari Tabel 5, 6, 7, 13 Profil Kesehatan 2025"
+RS012,RSUD UNU PTN,2025,50,12.0,5,"IGD 24 JAM, SPESIALIS KANGKERR",Dinas Kesehatan 2025,Input melalui Dashboard Admin
 PKM02,Puskesmas Batanghari,2024,10,,,"Layanan Dasar SKDI, Rawat Inap: Ya",Profil Kesehatan Lampung Timur 2024,Data profil terverifikasi 2024; BOR & jumlah spesialis belum terdata
 PKM24,Puskesmas Braja Harjosari,2024,10,,,"Layanan Dasar SKDI, Rawat Inap: Ya",Profil Kesehatan Lampung Timur 2024,Data profil terverifikasi 2024; BOR & jumlah spesialis belum terdata
 PKM10,Puskesmas Jabung,2024,10,,,"Layanan Dasar SKDI, Rawat Inap: Ya",Profil Kesehatan Lampung Timur 2024,Data profil terverifikasi 2024; BOR & jumlah spesialis belum terdata

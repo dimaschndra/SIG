@@ -13,7 +13,7 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  <link rel="stylesheet" href="css/style.css?v=402" />
+  <link rel="stylesheet" href="css/style.css?v=408" />
 </head>
 <body>
   <div class="app-shell">
@@ -150,8 +150,15 @@
         <div id="map" class="leaflet-map"></div>
 
         <div class="map-legend" id="map-legend" aria-label="Legenda Peta">
-          <div class="legend-title">Legenda Faskes &amp; Rute</div>
-          <div class="legend-items">
+          <div class="legend-header">
+            <div class="legend-title">Legenda Faskes &amp; Rute</div>
+            <button type="button" id="btn-toggle-legend" class="btn-legend-toggle" aria-expanded="true" aria-label="Sembunyikan legenda" title="Sembunyikan legenda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="legend-items" id="legend-items-body">
             <div class="legend-item">
               <span class="legend-icon legend-pkm">+</span>
               <span>Puskesmas / FKTP</span>
@@ -166,7 +173,11 @@
             </div>
             <div class="legend-item">
               <span class="legend-line legend-route-active"></span>
-              <span>Rute Rujukan Aktif</span>
+              <span>Rute Tahap 1 (FKTP &rarr; RS)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line legend-route-tier2"></span>
+              <span>Rute Tahap 2 (Rujukan Lanjutan)</span>
             </div>
             <div class="legend-item">
               <span class="legend-line legend-route-bg"></span>
@@ -506,10 +517,10 @@
   ></script>
 
   <script src="js/dataLoader.js?v=402"></script>
-  <script src="js/referralEngine.js?v=402"></script>
-  <script src="js/mapManager.js?v=402"></script>
+  <script src="js/referralEngine.js?v=403"></script>
+  <script src="js/mapManager.js?v=406"></script>
   <script src="js/timeSeries.js?v=402"></script>
-  <script src="js/adminDashboard.js?v=402"></script>
-  <script src="js/app.js?v=402"></script>
+  <script src="js/adminDashboard.js?v=404"></script>
+  <script src="js/app.js?v=408"></script>
 </body>
 </html>

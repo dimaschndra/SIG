@@ -141,6 +141,9 @@
     els.recTierPill.classList.remove("hidden");
 
     els.recFacilityName.textContent = fac.nama_faskes;
+    els.recFacilityName.classList.add("clickable-rec-link");
+    els.recFacilityName.title = "Klik untuk fokus ke RS ini di peta";
+    els.recFacilityName.onclick = () => window.WebGISMapManager.focusFacility(fac.id_faskes);
     els.recFacilityAddress.textContent = `${fac.alamat || "-"} (${fac.kab_kota || "-"})`;
 
     els.recClassBadge.textContent = badge.label;
@@ -154,11 +157,38 @@
       els.recDuration.textContent = `~${Math.round(primary.totalMenit)} menit`;
     }
 
-    const jalurLabel =
-      primary.hopNames && primary.hopNames.length > 1
-        ? `${referralType} | ${primary.hopNames.join("  ke  ")}`
-        : referralType;
-    els.recReferralType.textContent = jalurLabel;
+    els.recReferralType.innerHTML = "";
+    const typeSpan = document.createElement("div");
+    typeSpan.textContent = referralType;
+    typeSpan.style.marginBottom = "4px";
+    els.recReferralType.appendChild(typeSpan);
+
+    if (primary.hops && primary.hops.length > 0) {
+      const chipsWrap = document.createElement("div");
+      chipsWrap.className = "rec-hop-chips";
+      primary.hops.forEach((hopId, idx) => {
+        const hopName = (primary.hopNames && primary.hopNames[idx]) || hopId;
+        const hopBtn = document.createElement("button");
+        hopBtn.type = "button";
+        hopBtn.className = "rec-hop-btn";
+        hopBtn.textContent = hopName;
+        hopBtn.title = "Klik untuk melihat faskes ini di peta";
+        hopBtn.addEventListener("click", () => window.WebGISMapManager.focusFacility(hopId));
+        chipsWrap.appendChild(hopBtn);
+
+        if (idx < primary.hops.length - 1 && primary.segments && primary.segments[idx]) {
+          const seg = primary.segments[idx];
+          const segBtn = document.createElement("button");
+          segBtn.type = "button";
+          segBtn.className = `rec-seg-btn ${idx === 0 ? "seg-1" : "seg-2"}`;
+          segBtn.textContent = `→ Tahap ${idx + 1} (${seg.jarak_km} km)`;
+          segBtn.title = "Klik untuk menyorot jalur tahap ini di peta";
+          segBtn.addEventListener("click", () => window.WebGISMapManager.focusRouteSegment(idx));
+          chipsWrap.appendChild(segBtn);
+        }
+      });
+      els.recReferralType.appendChild(chipsWrap);
+    }
 
     els.recServiceSummary.innerHTML = `
       <strong>Kesimpulan Layanan:</strong> ${diseaseRow.tipe_layanan}.
@@ -272,9 +302,26 @@
     if (window.WebGISAdminDashboard) window.WebGISAdminDashboard.refresh(appData);
   }
 
+  function setupLegendToggle() {
+    const legendBox = document.getElementById("map-legend");
+    const legendBody = document.getElementById("legend-items-body");
+    const toggleBtn = document.getElementById("btn-toggle-legend");
+    if (!legendBox || !legendBody || !toggleBtn) return;
+
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = legendBody.classList.toggle("hidden");
+      legendBox.classList.toggle("collapsed", isHidden);
+      toggleBtn.setAttribute("aria-expanded", String(!isHidden));
+      const label = isHidden ? "Tampilkan legenda" : "Sembunyikan legenda";
+      toggleBtn.setAttribute("aria-label", label);
+      toggleBtn.setAttribute("title", label);
+    });
+  }
+
   async function init() {
     try {
       setupTabs();
+      setupLegendToggle();
       appData = await window.WebGISDataLoader.loadAllData();
       populateDropdowns(appData);
       renderNonSpatialNotice(appData.facilities);

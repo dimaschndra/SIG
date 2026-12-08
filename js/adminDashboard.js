@@ -190,7 +190,12 @@ window.WebGISAdminDashboard = (function () {
             <td>${kelasLabel}<br/><span style="color:#64748b;font-size:11px;">${f.kecamatan || "-"}, ${f.kab_kota || "-"}</span></td>
             <td style="font-family:monospace;font-size:11px;">${coordText}</td>
             <td>${statusPill}</td>
-            <td><button type="button" class="btn btn-secondary btn-sm btn-edit-faskes" data-id="${f.id_faskes}">Edit</button></td>
+            <td>
+              <div class="action-btn-group">
+                <button type="button" class="btn btn-secondary btn-sm btn-edit-faskes" data-id="${f.id_faskes}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm btn-delete-faskes" data-id="${f.id_faskes}" data-name="${f.nama_faskes}">Hapus</button>
+              </div>
+            </td>
           </tr>
         `;
       })
@@ -199,12 +204,49 @@ window.WebGISAdminDashboard = (function () {
     tbody.querySelectorAll(".btn-edit-faskes").forEach((btn) => {
       btn.addEventListener("click", () => loadFacilityToForm(btn.dataset.id));
     });
+    tbody.querySelectorAll(".btn-delete-faskes").forEach((btn) => {
+      btn.addEventListener("click", () => handleDeleteFacility(btn.dataset.id, btn.dataset.name));
+    });
+  }
+
+  async function handleDeleteFacility(idFaskes, namaFaskes) {
+    if (!idFaskes) return;
+    const ok = window.confirm(
+      `Yakin ingin menghapus "${namaFaskes}" (${idFaskes})?\nData rute terkait dan riwayat kapasitas faskes ini juga akan dihapus.`
+    );
+    if (!ok) return;
+
+    try {
+      const res = await fetch(`/api/faskes/${encodeURIComponent(idFaskes)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+      if (res.status === 401) {
+        handleLogout();
+        showStatus("admin-login-status", "Sesi admin berakhir. Silakan login kembali.", true);
+        return;
+      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal menghapus faskes.");
+
+      if (state.editingId === idFaskes) resetForm();
+      if (state.onDataSynced) await state.onDataSynced();
+      window.alert(`Faskes "${namaFaskes}" (${idFaskes}) berhasil dihapus dari ${json.storage || "database"}.`);
+    } catch (err) {
+      // Offline fallback jika server API tidak terjangkau
+      state.appData.facilities = (state.appData.facilities || []).filter((f) => f.id_faskes !== idFaskes);
+      state.appData.capacityHistory = (state.appData.capacityHistory || []).filter((c) => c.id_faskes !== idFaskes);
+      if (state.onDataSynced) await state.onDataSynced(true);
+      window.alert(`Faskes "${namaFaskes}" dihapus secara lokal (${err.message}).`);
+    }
   }
 
   function resetForm() {
     state.editingId = null;
     el("admin-faskes-form").reset();
     el("adm-id-faskes").value = "";
+    const titleEl = el("admin-form-title");
+    if (titleEl) titleEl.textContent = "Form Tambah Faskes";
     el("admin-form-mode-badge").textContent = "Mode: Tambah Baru";
     hideStatus("admin-form-status");
   }
@@ -214,6 +256,8 @@ window.WebGISAdminDashboard = (function () {
     if (!f) return;
 
     state.editingId = f.id_faskes;
+    const titleEl = el("admin-form-title");
+    if (titleEl) titleEl.textContent = "Form Edit Faskes";
     el("admin-form-mode-badge").textContent = `Mode: Edit (${f.id_faskes})`;
     el("adm-id-faskes").value = f.id_faskes;
     el("adm-kode-sirs").value = f.kode_sirs && f.kode_sirs !== "-" ? f.kode_sirs : "";
@@ -234,6 +278,7 @@ window.WebGISAdminDashboard = (function () {
     el("adm-kap-spesialis").value = "";
     el("adm-kap-sumber").value = "";
     hideStatus("admin-form-status");
+    toggleAdminEditorView(true);
   }
 
   function saveOfflineFallback(facObj, capObj) {
@@ -538,7 +583,14 @@ window.WebGISAdminDashboard = (function () {
     el("admin-search-faskes").addEventListener("input", renderFacilityTable);
     el("admin-filter-kec").addEventListener("change", renderFacilityTable);
     el("admin-filter-kelas").addEventListener("change", renderFacilityTable);
-    el("btn-admin-add-new").addEventListener("click", resetForm);
+    el("btn-admin-add-new").addEventListener("click", () => {
+      resetForm();
+      toggleAdminEditorView(true);
+    });
+    const backBtn = el("btn-admin-back-list");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => toggleAdminEditorView(false));
+    }
     el("btn-admin-reset").addEventListener("click", resetForm);
     el("admin-faskes-form").addEventListener("submit", handleFormSubmit);
     el("btn-download-csv-template").addEventListener("click", downloadCsvTemplate);
