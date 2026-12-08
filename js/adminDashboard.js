@@ -154,6 +154,48 @@ window.WebGISAdminDashboard = (function () {
       sel.appendChild(opt);
     }
     sel.value = prev;
+
+    // Isi dropdown Kecamatan pada form Tambah/Edit Admin sesuai 24 kecamatan user
+    const admKecSel = el("adm-kecamatan");
+    if (admKecSel) {
+      const prevAdm = admKecSel.value;
+      const lamtimKecs = Array.from(
+        new Set(
+          ((state.appData.kecamatanGeoJSON && state.appData.kecamatanGeoJSON.features) || [])
+            .map((f) => f.properties || {})
+            .filter((p) => p.kab_kota === "Kabupaten Lampung Timur" && p.nama_kec)
+            .map((p) => p.nama_kec)
+        )
+      ).sort((a, b) => a.localeCompare(b, "id"));
+
+      const extraKecs = Array.from(
+        new Set(
+          (state.appData.facilities || [])
+            .map((f) => (f.kecamatan || "").trim())
+            .filter((k) => k && !lamtimKecs.some((lk) => lk.toLowerCase() === k.toLowerCase()))
+        )
+      ).sort((a, b) => a.localeCompare(b, "id"));
+
+      admKecSel.innerHTML = '<option value="">Pilih Kecamatan</option>';
+      for (const k of lamtimKecs) {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        admKecSel.appendChild(opt);
+      }
+      if (extraKecs.length > 0) {
+        const grp = document.createElement("optgroup");
+        grp.label = "Wilayah Lintas Batas";
+        for (const k of extraKecs) {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          grp.appendChild(opt);
+        }
+        admKecSel.appendChild(grp);
+      }
+      if (prevAdm) admKecSel.value = prevAdm;
+    }
   }
 
   function renderFacilityTable() {
@@ -365,6 +407,13 @@ window.WebGISAdminDashboard = (function () {
       return;
     }
 
+    const confirmMsg = state.editingId
+      ? `Simpan perubahan data faskes "${nama}" (${state.editingId}) ke database?`
+      : `Tambahkan faskes baru "${nama}" ke database?`;
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
     let savedId = state.editingId;
     let storageInfo = "api";
 
@@ -407,7 +456,9 @@ window.WebGISAdminDashboard = (function () {
       }
 
       if (state.onDataSynced) await state.onDataSynced();
-      showStatus("admin-form-status", `Data berhasil disimpan (${storageInfo}). Sinkronisasi ke Peta & Time Series selesai.`, false);
+      const okMsg = `Data "${nama}" (${savedId}) berhasil disimpan ke database (${storageInfo}).`;
+      showStatus("admin-form-status", okMsg, false);
+      window.alert(okMsg);
     } catch (err) {
       // Fallback penyimpanan lokal browser jika server API offline
       if (!savedId) savedId = `LOCAL_${Date.now()}`;
@@ -555,6 +606,10 @@ window.WebGISAdminDashboard = (function () {
     const validRecords = state.parsedCsvRows.filter((v) => v.valid).map((v) => v.record);
     if (validRecords.length === 0) return;
 
+    if (!window.confirm(`Terapkan ${validRecords.length} baris update kapasitas dari CSV ke database?`)) {
+      return;
+    }
+
     try {
       const res = await fetch("/api/kapasitas/batch", {
         method: "POST",
@@ -640,7 +695,11 @@ window.WebGISAdminDashboard = (function () {
     if (backBtn) {
       backBtn.addEventListener("click", () => toggleAdminEditorView(false));
     }
-    el("btn-admin-reset").addEventListener("click", resetForm);
+    el("btn-admin-reset").addEventListener("click", () => {
+      if (window.confirm("Reset semua isian pada form ini?")) {
+        resetForm();
+      }
+    });
     el("admin-faskes-form").addEventListener("submit", handleFormSubmit);
     el("btn-download-csv-template").addEventListener("click", downloadCsvTemplate);
     el("admin-csv-file").addEventListener("change", handleCsvFileChange);

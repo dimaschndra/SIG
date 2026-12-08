@@ -203,7 +203,7 @@ class FaskesModel
 
                 $hasPostgis = Database::hasPostGIS($pdo);
                 $geomSql = $hasCoords
-                    ? ($hasPostgis ? 'ST_SetSRID(ST_MakePoint(?, ?), 4326)' : "jsonb_build_object('type', 'Point', 'coordinates', jsonb_build_array(?, ?))")
+                    ? ($hasPostgis ? 'ST_SetSRID(ST_MakePoint(?, ?), 4326)' : "jsonb_build_object('type', 'Point', 'coordinates', jsonb_build_array(CAST(? AS DOUBLE PRECISION), CAST(? AS DOUBLE PRECISION)))")
                     : 'NULL';
 
                 $params = [

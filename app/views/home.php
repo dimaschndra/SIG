@@ -467,7 +467,9 @@
                     </div>
                     <div class="form-group">
                       <label for="adm-kecamatan" class="form-label">Kecamatan *</label>
-                      <input type="text" id="adm-kecamatan" class="form-input" required placeholder="Contoh: Sukadana" />
+                      <select id="adm-kecamatan" class="form-select" required>
+                        <option value="">Pilih Kecamatan</option>
+                      </select>
                     </div>
                     <div class="form-group">
                       <label for="adm-kabkota" class="form-label">Kabupaten atau Kota</label>
@@ -544,7 +546,7 @@
   <script src="js/referralEngine.js?v=403"></script>
   <script src="js/mapManager.js?v=406"></script>
   <script src="js/timeSeries.js?v=412"></script>
-  <script src="js/adminDashboard.js?v=410"></script>
+  <script src="js/adminDashboard.js?v=414"></script>
   <script src="js/app.js?v=408"></script>
 </body>
 </html>
