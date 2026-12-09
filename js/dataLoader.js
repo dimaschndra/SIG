@@ -110,20 +110,23 @@ window.WebGISDataLoader = (function () {
   }
 
   async function loadAllData() {
-    // Opsional: coba endpoint API jika server backend aktif
-    try {
-      const apiRes = await fetch("/api/bootstrap", { headers: { Accept: "application/json" } });
-      if (apiRes.ok) {
-        const payload = await apiRes.json();
-        if (payload && payload.facilities && payload.routesGeoJSON) {
-          payload.facilities = payload.facilities.map(normalizeFacility);
-          payload.capacityHistory = payload.capacityHistory || [];
-          payload.dataSource = payload.source || "api";
-          return payload;
+    // Coba endpoint API relatif (mendukung root maupun subfolder) + fallback index.php?api=
+    for (const apiUrl of ["api/bootstrap", "index.php?api=/api/bootstrap"]) {
+      try {
+        const apiRes = await fetch(apiUrl, { headers: { Accept: "application/json" } });
+        const ct = (apiRes.headers.get("Content-Type") || "").toLowerCase();
+        if (apiRes.ok && ct.includes("application/json")) {
+          const payload = await apiRes.json();
+          if (payload && payload.facilities && payload.routesGeoJSON) {
+            payload.facilities = payload.facilities.map(normalizeFacility);
+            payload.capacityHistory = payload.capacityHistory || [];
+            payload.dataSource = payload.source || "api";
+            return payload;
+          }
         }
+      } catch (_) {
+        // Lanjut ke kandidat berikutnya atau fallback folder data/
       }
-    } catch (_) {
-      // Fallback ke pembacaan langsung folder data/
     }
 
     const [
