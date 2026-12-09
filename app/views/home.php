@@ -13,25 +13,29 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  <link rel="stylesheet" href="css/style.css?v=415" />
+  <link rel="stylesheet" href="css/style.css?v=419" />
 </head>
 <body>
   <div class="app-shell">
     <header class="top-header">
       <div class="header-left">
+        <img src="assets/img/logo-siakes.png" alt="Logo SIAKES" class="header-logo" />
         <div class="header-brand-text">
-          <h1 class="header-title">Peta Rujukan Fasilitas Kesehatan Kabupaten Lampung Timur</h1>
-          <p class="header-subtitle">Layanan informasi jalur rujukan berjenjang Puskesmas dan Rumah Sakit</p>
+          <h1 class="header-title">SIAKES &mdash; Peta Rujukan Kesehatan Lampung Timur</h1>
+          <p class="header-subtitle">Sistem Informasi Aksesibilitas Kesehatan &amp; Rujukan Berjenjang</p>
         </div>
       </div>
       <nav class="header-tabs" aria-label="Navigasi Halaman WebGIS">
-        <button type="button" class="nav-tab-btn active" data-tab="map">Cari Rute &amp; Peta Rujukan</button>
+        <button type="button" class="nav-tab-btn active" data-tab="beranda">Beranda</button>
+        <button type="button" class="nav-tab-btn" data-tab="map">Cari Rute &amp; Peta Rujukan</button>
         <button type="button" class="nav-tab-btn" data-tab="timeseries">Riwayat Kapasitas Faskes</button>
         <button type="button" class="nav-tab-btn" data-tab="admin">Kelola Data (Admin)</button>
       </nav>
     </header>
 
-    <main id="tab-map" class="main-workspace tab-panel active">
+    <?php require __DIR__ . '/beranda.php'; ?>
+
+    <main id="tab-map" class="main-workspace tab-panel hidden">
       <aside class="sidebar" aria-label="Panel Kontrol dan Informasi Rujukan">
         <section class="card" id="card-input">
           <div class="card-header">
