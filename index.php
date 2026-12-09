@@ -15,11 +15,16 @@ if (php_sapi_name() === 'cli-server') {
         return false;
     }
 } else {
-    // Normalisasi base path jika dijalankan di subfolder Apache (mis. /WEBGIS)
+    // Normalisasi base path jika dijalankan di subfolder Apache (mis. /WEBGIS atau /SIG)
     $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
     if ($scriptDir !== '/' && $scriptDir !== '.' && str_starts_with($uriPath, $scriptDir)) {
         $uriPath = substr($uriPath, strlen($scriptDir)) ?: '/';
     }
+}
+
+// Dukungan query fallback (?api=/api/...) jika mod_rewrite/.htaccess belum aktif di Apache
+if (!empty($_GET['api'])) {
+    $uriPath = '/' . ltrim((string) $_GET['api'], '/');
 }
 
 require_once __DIR__ . '/app/config/Database.php';

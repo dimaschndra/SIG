@@ -28,6 +28,16 @@ window.WebGISAdminDashboard = (function () {
     return document.getElementById(id);
   }
 
+  async function apiFetch(apiPath, options) {
+    const cleanRel = apiPath.replace(/^\/+/, "");
+    const res = await fetch(cleanRel, options);
+    const ct = (res.headers.get("Content-Type") || "").toLowerCase();
+    if (res.status === 404 || (!ct.includes("application/json") && res.status >= 400)) {
+      return fetch(`index.php?api=${encodeURIComponent(apiPath)}`, options);
+    }
+    return res;
+  }
+
   function getAuthHeaders() {
     const headers = { "Content-Type": "application/json" };
     if (state.adminToken) {
@@ -57,7 +67,7 @@ window.WebGISAdminDashboard = (function () {
       return;
     }
     try {
-      const res = await fetch("/api/admin/verify", {
+      const res = await apiFetch("/api/admin/verify", {
         headers: { Authorization: `Bearer ${state.adminToken}` },
       });
       if (!res.ok) throw new Error("expired");
@@ -77,11 +87,15 @@ window.WebGISAdminDashboard = (function () {
     const password = el("adm-login-pass").value;
 
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await apiFetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
+      const ct = (res.headers.get("Content-Type") || "").toLowerCase();
+      if (!ct.includes("application/json")) {
+        throw new Error("Non-JSON response");
+      }
       const json = await res.json();
       if (!res.ok) {
         showStatus("admin-login-status", json.error || "Login gagal.", true);
@@ -92,7 +106,11 @@ window.WebGISAdminDashboard = (function () {
       el("admin-login-form").reset();
       setAuthenticatedUI(true, json.username);
     } catch (_) {
-      showStatus("admin-login-status", "Server API tidak aktif. Jalankan backend/server.py untuk login Admin.", true);
+      showStatus(
+        "admin-login-status",
+        "Server PHP API tidak aktif. Jalankan lewat Laragon/Apache atau `php -S 127.0.0.1:8080 index.php` (bukan Live Server / file://).",
+        true
+      );
     }
   }
 
@@ -280,7 +298,7 @@ window.WebGISAdminDashboard = (function () {
     if (!ok) return;
 
     try {
-      const res = await fetch(`/api/faskes/${encodeURIComponent(idFaskes)}`, {
+      const res = await apiFetch(`/api/faskes/${encodeURIComponent(idFaskes)}`, {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
@@ -420,7 +438,7 @@ window.WebGISAdminDashboard = (function () {
     try {
       const url = state.editingId ? `/api/faskes/${encodeURIComponent(state.editingId)}` : "/api/faskes";
       const method = state.editingId ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: getAuthHeaders(),
         body: JSON.stringify(faskesPayload),
@@ -436,7 +454,7 @@ window.WebGISAdminDashboard = (function () {
       storageInfo = json.storage || "api";
 
       if (kapTahun && savedId) {
-        const capRes = await fetch("/api/kapasitas", {
+        const capRes = await apiFetch("/api/kapasitas", {
           method: "POST",
           headers: getAuthHeaders(),
           body: JSON.stringify({
@@ -611,7 +629,7 @@ window.WebGISAdminDashboard = (function () {
     }
 
     try {
-      const res = await fetch("/api/kapasitas/batch", {
+      const res = await apiFetch("/api/kapasitas/batch", {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({ records: validRecords }),
