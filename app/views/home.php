@@ -13,15 +13,14 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  <link rel="stylesheet" href="css/style.css?v=419" />
+  <link rel="stylesheet" href="css/style.css?v=420" />
 </head>
 <body>
   <div class="app-shell">
     <header class="top-header">
       <div class="header-left">
-        <img src="assets/img/logo-siakes.png" alt="Logo SIAKES" class="header-logo" />
-        <div class="header-brand-text">
-          <h1 class="header-title">SIAKES &mdash; Peta Rujukan Kesehatan Lampung Timur</h1>
+        <div class="brand-stack">
+          <img src="assets/img/logo-siakes.png" alt="Logo SIAKES" class="header-logo" />
           <p class="header-subtitle">Sistem Informasi Aksesibilitas Kesehatan &amp; Rujukan Berjenjang</p>
         </div>
       </div>
@@ -189,10 +188,6 @@
             </div>
           </div>
         </div>
-
-        <footer class="map-disclaimer">
-          *Penyajian di peta bersifat panduan aksesibilitas dan kesesuaian kelas, bukan pengganti keputusan klinis atau ketersediaan bed real-time.*
-        </footer>
       </section>
     </main>
 
