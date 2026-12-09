@@ -13,7 +13,7 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  <link rel="stylesheet" href="css/style.css?v=412" />
+  <link rel="stylesheet" href="css/style.css?v=415" />
 </head>
 <body>
   <div class="app-shell">
@@ -547,6 +547,6 @@
   <script src="js/mapManager.js?v=406"></script>
   <script src="js/timeSeries.js?v=412"></script>
   <script src="js/adminDashboard.js?v=414"></script>
-  <script src="js/app.js?v=408"></script>
+  <script src="js/app.js?v=415"></script>
 </body>
 </html>

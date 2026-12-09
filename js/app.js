@@ -265,29 +265,35 @@
   function setupTabs() {
     const btns = document.querySelectorAll(".nav-tab-btn");
     const panels = {
+      beranda: document.getElementById("tab-beranda"),
       map: document.getElementById("tab-map"),
       timeseries: document.getElementById("tab-timeseries"),
       admin: document.getElementById("tab-admin"),
     };
 
-    btns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        btns.forEach((b) => b.classList.toggle("active", b === btn));
-        Object.entries(panels).forEach(([key, panel]) => {
-          if (!panel) return;
-          if (key === target) {
-            panel.classList.remove("hidden");
-            panel.classList.add("active");
-          } else {
-            panel.classList.add("hidden");
-            panel.classList.remove("active");
-          }
-        });
-        if (target === "map" && window.WebGISMapManager && window.WebGISMapManager.invalidateSize) {
-          setTimeout(() => window.WebGISMapManager.invalidateSize(), 80);
+    const activateTab = (target) => {
+      btns.forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+      Object.entries(panels).forEach(([key, panel]) => {
+        if (!panel) return;
+        if (key === target) {
+          panel.classList.remove("hidden");
+          panel.classList.add("active");
+        } else {
+          panel.classList.add("hidden");
+          panel.classList.remove("active");
         }
       });
+      if (target === "map" && window.WebGISMapManager && window.WebGISMapManager.invalidateSize) {
+        setTimeout(() => window.WebGISMapManager.invalidateSize(), 80);
+      }
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("[data-go-tab]").forEach((cta) => {
+      cta.addEventListener("click", () => activateTab(cta.dataset.goTab));
     });
   }
 

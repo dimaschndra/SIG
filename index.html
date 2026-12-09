@@ -1,6 +1,5 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,11 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="css/style.css?v=412" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="css/style.css?v=415" />
 </head>
-
 <body>
   <div class="app-shell">
     <header class="top-header">
@@ -59,8 +61,7 @@
 
             <div class="form-actions">
               <button type="submit" id="btn-search" class="btn btn-primary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
@@ -82,8 +83,7 @@
           <div class="card-body">
             <div id="rec-empty-state" class="info-empty-box">
               <p>Hasil rekomendasi akan muncul di sini.</p>
-              <span>Pilih <strong>Kecamatan Asal</strong>, <strong>Faskes Pertama</strong>, dan <strong>Kategori Kondisi
-                  Penyakit</strong>, lalu klik <em>Cari Faskes Rujukan</em>.</span>
+              <span>Pilih <strong>Kecamatan Asal</strong>, <strong>Faskes Pertama</strong>, dan <strong>Kategori Kondisi Penyakit</strong>, lalu klik <em>Cari Faskes Rujukan</em>.</span>
             </div>
 
             <div id="rec-active-state" class="rec-active hidden">
@@ -126,8 +126,7 @@
           </div>
           <div class="card-body">
             <div id="alt-empty-state" class="info-empty-box compact">
-              <p>Opsi faskes alternatif terdekat dan ringkasan FKTP kecamatan asal akan ditampilkan setelah pencarian.
-              </p>
+              <p>Opsi faskes alternatif terdekat dan ringkasan FKTP kecamatan asal akan ditampilkan setelah pencarian.</p>
             </div>
 
             <div id="alt-active-state" class="hidden">
@@ -153,10 +152,8 @@
         <div class="map-legend" id="map-legend" aria-label="Legenda Peta">
           <div class="legend-header">
             <div class="legend-title">Legenda Faskes &amp; Rute</div>
-            <button type="button" id="btn-toggle-legend" class="btn-legend-toggle" aria-expanded="true"
-              aria-label="Sembunyikan legenda" title="Sembunyikan legenda">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button type="button" id="btn-toggle-legend" class="btn-legend-toggle" aria-expanded="true" aria-label="Sembunyikan legenda" title="Sembunyikan legenda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
@@ -190,8 +187,7 @@
         </div>
 
         <footer class="map-disclaimer">
-          *Penyajian di peta bersifat panduan aksesibilitas dan kesesuaian kelas, bukan pengganti keputusan klinis atau
-          ketersediaan bed real-time.*
+          *Penyajian di peta bersifat panduan aksesibilitas dan kesesuaian kelas, bukan pengganti keputusan klinis atau ketersediaan bed real-time.*
         </footer>
       </section>
     </main>
@@ -201,12 +197,10 @@
         <div class="page-banner">
           <div>
             <h2 class="page-heading">Time Series Kapasitas Fasilitas Kesehatan Rujukan</h2>
-            <p class="page-sub">Data historis &amp; profil kapasitas terverifikasi per tahun/periode (bukan ketersediaan
-              bed real-time). Sel kosong ditampilkan transparan sebagai <em>Belum terdata</em>.</p>
+            <p class="page-sub">Data historis &amp; profil kapasitas terverifikasi per tahun/periode (bukan ketersediaan bed real-time). Sel kosong ditampilkan transparan sebagai <em>Belum terdata</em>.</p>
           </div>
           <div class="ts-filters">
-            <input type="text" id="ts-search-input" class="form-input ts-search-input"
-              placeholder="Cari faskes, tahun, atau sumber..." />
+            <input type="text" id="ts-search-input" class="form-input ts-search-input" placeholder="Cari faskes, tahun, atau sumber..." />
             <select id="ts-filter-kelas" class="form-select form-select-sm">
               <option value="">Semua Kelas / Tipe</option>
               <option value="FKTP">FKTP / Puskesmas</option>
@@ -285,27 +279,23 @@
           <section class="card admin-login-card">
             <div class="login-hero">
               <div class="login-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
               </div>
               <h2 class="login-title">Masuk Pengelola Data</h2>
-              <p class="login-subtitle">Silakan masuk untuk memperbarui data fasilitas kesehatan dan kapasitas rujukan.
-              </p>
+              <p class="login-subtitle">Silakan masuk untuk memperbarui data fasilitas kesehatan dan kapasitas rujukan.</p>
             </div>
             <div class="card-body login-body">
               <form id="admin-login-form" class="admin-login-form">
                 <div class="form-group">
                   <label for="adm-login-user" class="form-label">Username</label>
-                  <input type="text" id="adm-login-user" class="form-input" required autocomplete="username"
-                    placeholder="Masukkan username" />
+                  <input type="text" id="adm-login-user" class="form-input" required autocomplete="username" placeholder="Masukkan username" />
                 </div>
                 <div class="form-group">
                   <label for="adm-login-pass" class="form-label">Password</label>
-                  <input type="password" id="adm-login-pass" class="form-input" required autocomplete="current-password"
-                    placeholder="Masukkan password" />
+                  <input type="password" id="adm-login-pass" class="form-input" required autocomplete="current-password" placeholder="Masukkan password" />
                 </div>
                 <div class="form-actions">
                   <button type="submit" class="btn btn-primary btn-full">Masuk</button>
@@ -386,20 +376,15 @@
             <section class="card admin-csv-card">
               <div class="card-header">
                 <h2 class="card-title">Upload CSV Kapasitas Faskes</h2>
-                <button type="button" id="btn-download-csv-template" class="btn btn-secondary btn-sm">Download Template
-                  CSV</button>
+                <button type="button" id="btn-download-csv-template" class="btn btn-secondary btn-sm">Download Template CSV</button>
               </div>
               <div class="card-body">
                 <div class="csv-upload-bar">
                   <input type="file" id="admin-csv-file" accept=".csv,text/csv" class="form-input" />
-                  <button type="button" id="btn-apply-csv" class="btn btn-primary" disabled>Terapkan Update ke
-                    Database</button>
+                  <button type="button" id="btn-apply-csv" class="btn btn-primary" disabled>Terapkan Update ke Database</button>
                 </div>
                 <p class="page-sub csv-help-text">
-                  Kolom yang didukung: <code>id_faskes</code> atau <code>nama_faskes</code>, <code>tahun</code>,
-                  <code>tempat_tidur_total</code>, <code>bor_persen</code>, <code>jumlah_spesialis</code>,
-                  <code>ringkasan_kapasitas</code>, <code>sumber_data</code>, <code>catatan</code>. Nilai kosong
-                  dibiarkan kosong tanpa angka perkiraan.
+                  Kolom yang didukung: <code>id_faskes</code> atau <code>nama_faskes</code>, <code>tahun</code>, <code>tempat_tidur_total</code>, <code>bor_persen</code>, <code>jumlah_spesialis</code>, <code>ringkasan_kapasitas</code>, <code>sumber_data</code>, <code>catatan</code>. Nilai kosong dibiarkan kosong tanpa angka perkiraan.
                 </p>
                 <div id="admin-csv-status" class="admin-status hidden" role="status"></div>
                 <div id="admin-csv-preview-wrap" class="table-wrap csv-preview-wrap hidden">
@@ -439,8 +424,7 @@
               <section class="card admin-editor-card">
               <div class="card-header editor-header">
                 <div class="editor-header-left">
-                  <button type="button" id="btn-admin-back-list" class="btn btn-secondary btn-sm">Kembali ke
-                    Daftar</button>
+                  <button type="button" id="btn-admin-back-list" class="btn btn-secondary btn-sm">Kembali ke Daftar</button>
                   <h2 class="card-title" id="admin-form-title">Form Tambah Faskes</h2>
                 </div>
                 <span id="admin-form-mode-badge" class="tier-pill">Mode: Tambah Baru</span>
@@ -451,18 +435,15 @@
                   <div class="admin-form-grid">
                     <div class="form-group">
                       <label for="adm-id-faskes" class="form-label">ID Faskes</label>
-                      <input type="text" id="adm-id-faskes" class="form-input" placeholder="Otomatis saat tambah baru"
-                        readonly />
+                      <input type="text" id="adm-id-faskes" class="form-input" placeholder="Otomatis saat tambah baru" readonly />
                     </div>
                     <div class="form-group">
                       <label for="adm-kode-sirs" class="form-label">Kode Resmi atau SIRS</label>
-                      <input type="text" id="adm-kode-sirs" class="form-input"
-                        placeholder="Opsional (kosongkan jika belum ada)" />
+                      <input type="text" id="adm-kode-sirs" class="form-input" placeholder="Opsional (kosongkan jika belum ada)" />
                     </div>
                     <div class="form-group span-2">
                       <label for="adm-nama-faskes" class="form-label">Nama Faskes *</label>
-                      <input type="text" id="adm-nama-faskes" class="form-input" required
-                        placeholder="Contoh: RSUD KH. Ahmad Hanafiah" />
+                      <input type="text" id="adm-nama-faskes" class="form-input" required placeholder="Contoh: RSUD KH. Ahmad Hanafiah" />
                     </div>
                     <div class="form-group">
                       <label for="adm-kategori" class="form-label">Kategori Faskes</label>
@@ -500,53 +481,43 @@
                     </div>
                     <div class="form-group span-2">
                       <label for="adm-alamat" class="form-label">Alamat</label>
-                      <input type="text" id="adm-alamat" class="form-input"
-                        placeholder="Alamat lengkap fasilitas kesehatan" />
+                      <input type="text" id="adm-alamat" class="form-input" placeholder="Alamat lengkap fasilitas kesehatan" />
                     </div>
                     <div class="form-group">
                       <label for="adm-lat" class="form-label">Latitude (Desimal Riil)</label>
-                      <input type="number" step="any" id="adm-lat" class="form-input"
-                        placeholder="Kosongkan jika belum terdata" />
+                      <input type="number" step="any" id="adm-lat" class="form-input" placeholder="Kosongkan jika belum terdata" />
                     </div>
                     <div class="form-group">
                       <label for="adm-lon" class="form-label">Longitude (Desimal Riil)</label>
-                      <input type="number" step="any" id="adm-lon" class="form-input"
-                        placeholder="Kosongkan jika belum terdata" />
+                      <input type="number" step="any" id="adm-lon" class="form-input" placeholder="Kosongkan jika belum terdata" />
                     </div>
                     <div class="form-group span-2">
                       <label for="adm-layanan" class="form-label">Layanan Unggulan dan Sumber Verifikasi</label>
-                      <input type="text" id="adm-layanan" class="form-input"
-                        placeholder="Contoh: IGD 24 Jam, Poli Anak, SIRS Kemenkes 2024" />
+                      <input type="text" id="adm-layanan" class="form-input" placeholder="Contoh: IGD 24 Jam, Poli Anak, SIRS Kemenkes 2024" />
                     </div>
                   </div>
 
-                  <div class="form-section-title section-divider">Bagian B: Kapasitas per Tahun atau Periode (Opsional)
-                  </div>
+                  <div class="form-section-title section-divider">Bagian B: Kapasitas per Tahun atau Periode (Opsional)</div>
                   <div class="admin-form-grid">
                     <div class="form-group">
                       <label for="adm-kap-tahun" class="form-label">Tahun atau Periode</label>
-                      <input type="number" id="adm-kap-tahun" class="form-input" min="2015" max="2035"
-                        placeholder="Contoh: 2025" />
+                      <input type="number" id="adm-kap-tahun" class="form-input" min="2015" max="2035" placeholder="Contoh: 2025" />
                     </div>
                     <div class="form-group">
                       <label for="adm-kap-tt" class="form-label">Tempat Tidur (TT)</label>
-                      <input type="number" id="adm-kap-tt" class="form-input" min="0"
-                        placeholder="Kosongkan jika belum terdata" />
+                      <input type="number" id="adm-kap-tt" class="form-input" min="0" placeholder="Kosongkan jika belum terdata" />
                     </div>
                     <div class="form-group">
                       <label for="adm-kap-bor" class="form-label">BOR (%)</label>
-                      <input type="number" step="0.01" id="adm-kap-bor" class="form-input" min="0" max="100"
-                        placeholder="Kosongkan jika belum terdata" />
+                      <input type="number" step="0.01" id="adm-kap-bor" class="form-input" min="0" max="100" placeholder="Kosongkan jika belum terdata" />
                     </div>
                     <div class="form-group">
                       <label for="adm-kap-spesialis" class="form-label">Jumlah Spesialis Terdata</label>
-                      <input type="number" id="adm-kap-spesialis" class="form-input" min="0"
-                        placeholder="Kosongkan jika belum terdata" />
+                      <input type="number" id="adm-kap-spesialis" class="form-input" min="0" placeholder="Kosongkan jika belum terdata" />
                     </div>
                     <div class="form-group span-2">
                       <label for="adm-kap-sumber" class="form-label">Sumber Verifikasi Kapasitas</label>
-                      <input type="text" id="adm-kap-sumber" class="form-input"
-                        placeholder="Contoh: Profil Kesehatan Dinkes 2025 atau SIRS Online" />
+                      <input type="text" id="adm-kap-sumber" class="form-input" placeholder="Contoh: Profil Kesehatan Dinkes 2025 atau SIRS Online" />
                     </div>
                   </div>
 
@@ -565,15 +536,17 @@
     </section>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
 
   <script src="js/dataLoader.js?v=402"></script>
   <script src="js/referralEngine.js?v=403"></script>
   <script src="js/mapManager.js?v=406"></script>
   <script src="js/timeSeries.js?v=412"></script>
   <script src="js/adminDashboard.js?v=414"></script>
-  <script src="js/app.js?v=408"></script>
+  <script src="js/app.js?v=415"></script>
 </body>
-
 </html>
