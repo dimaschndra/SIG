@@ -23,11 +23,17 @@ class Database
         $host = $parts['host'];
         $port = $parts['port'] ?? 5432;
         $dbname = ltrim($parts['path'] ?? '/webgis_rujukan', '/');
-        $user = $parts['user'] ?? 'postgres';
-        $pass = $parts['pass'] ?? '';
+        $user = isset($parts['user']) ? urldecode($parts['user']) : 'postgres';
+        $pass = isset($parts['pass']) ? urldecode($parts['pass']) : '';
+
+        $queryParams = [];
+        if (!empty($parts['query'])) {
+            parse_str($parts['query'], $queryParams);
+        }
+        $sslmode = $queryParams['sslmode'] ?? (str_contains($host, 'neon.tech') ? 'require' : '');
 
         try {
-            $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
+            $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}" . ($sslmode !== '' ? ";sslmode={$sslmode}" : '');
             self::$pdo = new PDO($dsn, $user, $pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

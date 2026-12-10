@@ -1,0 +1,12 @@
+{
+  "name": "siakes-webgis-lampung-timur",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIAKES WebGIS Rujukan Kesehatan Kab. Lampung Timur (Vercel + Neon PostgreSQL)",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
